@@ -4,7 +4,8 @@ import { copy } from '../copy'
 import { newGame } from '../lib/game'
 import type { Move } from '../lib/room'
 import { playMoveSound } from '../lib/sound'
-import { describeLast, LastActionBar } from './LastActionBar'
+import { describeLast } from '../lib/describeMove'
+import { LastActionBar } from './LastActionBar'
 
 vi.mock('../lib/sound', () => ({ playMoveSound: vi.fn() }))
 

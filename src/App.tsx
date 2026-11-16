@@ -24,7 +24,7 @@ import { useToast } from './lib/useToast'
 import { useWakeLock } from './lib/useWakeLock'
 
 // −5…+5 without 0, highest on top.
-export const SUCCESS_VALUES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5] as const
+const SUCCESS_VALUES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5] as const
 // 6…1, highest on top like the success wheel.
 const DIE_VALUES = [6, 5, 4, 3, 2, 1] as const
 
