@@ -173,7 +173,7 @@ export const en = {
   },
 
   dice: {
-    title: 'Plain rolls',
+    title: 'Regular rolls',
     wheel: 'Die roll',
     submit: 'Confirm die roll: {{side}}',
     log: 'Last die rolls: {{side}}',

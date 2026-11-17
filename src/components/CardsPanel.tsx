@@ -2,7 +2,6 @@ import {
   ArrowDownWideNarrow,
   ChevronRight,
   Hand,
-  Languages,
   Layers,
   PanelBottom,
   Pin,
@@ -454,6 +453,14 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         </div>
         {filtersShown && pending === null && (
           <div className="grid gap-1.5 border-t border-line pt-2">
+            {/* First, above the filters: it changes every text. Each language named in itself, so it can be found from the other one. */}
+            <ChipGroup label={t('language.label')}>
+              {LANGUAGES.map((lng) => (
+                <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
+                  {t(`language.${lng}Short`)}
+                </Chip>
+              ))}
+            </ChipGroup>
             <ChipGroup label={t('cards.filterGroups.player')}>
               {CARD_SIDES.map((side) => (
                 <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
@@ -521,15 +528,6 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
                 {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
                 {t('cards.soundShort')}
               </Chip>
-            </ChipGroup>
-            {/* Each language named in itself, so it can be found from the other one. */}
-            <ChipGroup label={t('language.label')}>
-              {LANGUAGES.map((lng) => (
-                <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
-                  {lng === LANGUAGES[0] && <Languages className="size-4" aria-hidden="true" />}
-                  {t(`language.${lng}Short`)}
-                </Chip>
-              ))}
             </ChipGroup>
             {/* Two screens put the played cards on their own already, leaving the order nothing to show. */}
             {!multiScreen ? (
