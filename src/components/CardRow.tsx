@@ -352,7 +352,7 @@ function ActionButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`grid h-9 w-[68px] place-items-center rounded-counter border-2 ${className}`}
+      className={`grid h-9 w-17 place-items-center rounded-counter border-2 ${className}`}
     >
       {children}
     </button>
