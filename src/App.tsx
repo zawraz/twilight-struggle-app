@@ -1,5 +1,6 @@
 import { NotebookText, PlayingCardsFan } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CardsPanel } from './components/CardsPanel'
 import { GameAction } from './components/GameAction'
 import { LastActionBar } from './components/LastActionBar'
@@ -11,7 +12,6 @@ import { Section } from './components/Section'
 import { SyncButton } from './components/SyncButton'
 import { TabBar } from './components/TabBar'
 import { ToastBar } from './components/ToastBar'
-import { copy } from './copy'
 import { PLAYERS } from './lib/players'
 import { defaultServer } from './lib/convexServer'
 import { isBlank } from './lib/game'
@@ -28,14 +28,17 @@ const SUCCESS_VALUES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5] as const
 // 6…1, highest on top like the success wheel.
 const DIE_VALUES = [6, 5, 4, 3, 2, 1] as const
 
-const TABS = [
-  { id: 'cards', label: copy.tabs.cards, icon: <PlayingCardsFan className="size-6" aria-hidden="true" /> },
-  { id: 'log', label: copy.tabs.log, icon: <NotebookText className="size-6" aria-hidden="true" /> },
-] as const
-type TabId = (typeof TABS)[number]['id']
+const TAB_ICONS = {
+  cards: <PlayingCardsFan className="size-6" aria-hidden="true" />,
+  log: <NotebookText className="size-6" aria-hidden="true" />,
+} as const
+type TabId = keyof typeof TAB_ICONS
+const TAB_IDS: readonly TabId[] = ['cards', 'log']
 const TAB_ID = 'view'
 
 export default function App({ server = defaultServer }: { server?: SyncServer | null }) {
+  const { t } = useTranslation()
+  const tabs = TAB_IDS.map((id) => ({ id, label: t(`tabs.${id}`), icon: TAB_ICONS[id] }))
   // Shared with the other phone while this one is online.
   const { game, dispatch, cards, dispatchCards, moves, act, sync } = useRoom(server)
   const [askingMode, setAskingMode] = useState(false)
@@ -94,11 +97,11 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
               }}
             />
             <h1 className="shrink-0 font-stencil text-3xl leading-none font-extrabold tracking-[0.01em] text-ink max-[480px]:text-2xl max-[400px]:text-xl">
-              {copy.appTitle}
+              {t('appTitle')}
             </h1>
             {sync && <SyncButton sync={sync} notify={showToast} />}
             {/* The view tabs take the rest of the row: the most tapped buttons, made the widest. */}
-            <TabBar tabs={TABS} active={tab} onSelect={setTab} idPrefix={TAB_ID} size="header" stretch className="min-w-24 flex-1" />
+            <TabBar tabs={tabs} active={tab} onSelect={setTab} idPrefix={TAB_ID} size="header" stretch className="min-w-24 flex-1" />
           </div>
           {/* The Iron Curtain: USSR and US halves with a gap of ground between them. */}
           <div aria-hidden="true" className="flex h-1 gap-1">
@@ -115,7 +118,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
           {...panel('log')}
           className="grid min-h-0 grid-rows-[0.75fr_1fr_1fr_auto] gap-2"
         >
-          <Section title={copy.fourOps.title} balanced>
+          <Section title={t('fourOps.title')} balanced>
             {PLAYERS.map((player) => (
               <OpsCounter
                 key={player.id}
@@ -128,7 +131,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
             ))}
           </Section>
           <RollTracker
-            text={copy.success}
+            track="success"
             values={SUCCESS_VALUES}
             initialValue={1}
             formatValue={formatSigned}
@@ -139,7 +142,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
             revealed={revealed}
           />
           <RollTracker
-            text={copy.dice}
+            track="dice"
             values={DIE_VALUES}
             initialValue={4}
             formatValue={String}

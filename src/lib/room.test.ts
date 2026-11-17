@@ -3,7 +3,7 @@ import { ASK_NOT, cardsReducer, TEHRAN } from './cardGame'
 import { CARDS } from './cards'
 import { canUndo, isRoomState, newRoom, roomReducer, type RoomAction, type RoomState } from './room'
 
-const idOf = (name: string) => CARDS.find((c) => c.name === name)!.id
+const idOf = (name: string) => CARDS.find((c) => c.names.pl === name)!.id
 const NATO = idOf('NATO')
 const BLOCKADE = idOf('Blokada')
 const run = (state: RoomState, ...actions: RoomAction[]) => actions.reduce(roomReducer, state)

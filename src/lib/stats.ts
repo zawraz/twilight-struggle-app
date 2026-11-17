@@ -1,3 +1,5 @@
+import { currentLanguage, type Language } from '../i18n'
+
 const MINUS = '−'
 
 export function sum(values: readonly number[]): number {
@@ -15,7 +17,9 @@ export function formatSigned(value: number): string {
   return '0'
 }
 
-/** "3,50" (Polish decimal comma), or an em dash when there is nothing to average. */
-export function formatAverage(value: number | null): string {
-  return value === null ? '—' : value.toFixed(2).replace('.', ',')
+/** "3,50" in Polish (decimal comma), "3.50" in English, or an em dash when there is nothing to average. */
+export function formatAverage(value: number | null, language: Language = currentLanguage()): string {
+  if (value === null) return '—'
+  const fixed = value.toFixed(2)
+  return language === 'pl' ? fixed.replace('.', ',') : fixed
 }

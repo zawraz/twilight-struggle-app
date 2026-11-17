@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
-import { copy, rolls, type TrackerCopy } from '../copy'
+import { useTranslation } from 'react-i18next'
+import type { Track } from '../lib/game'
 import { PLAYERS, type PerPlayer, type Player, type PlayerId } from '../lib/players'
 import { rest, TAP_LOCK_MS, useCooldown } from '../lib/useCooldown'
 import { Section } from './Section'
@@ -10,8 +11,8 @@ import { TONE } from './tone'
 export const LOG_VISIBLE = 3
 
 interface RollTrackerProps {
-  /** The section's title and every label it shows or announces. */
-  text: TrackerCopy
+  /** Which roll section: its title and every label it shows or announces. */
+  track: Track
   /** Wheel values, top to bottom. */
   values: readonly number[]
   initialValue: number
@@ -31,7 +32,7 @@ interface RollTrackerProps {
  * Each player's summary shows once the game is ended.
  */
 export function RollTracker({
-  text,
+  track,
   values,
   initialValue,
   formatValue,
@@ -41,6 +42,7 @@ export function RollTracker({
   stopped,
   revealed,
 }: RollTrackerProps) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState(initialValue)
 
   return (
@@ -48,7 +50,7 @@ export function RollTracker({
     // then each player's values under their button.
     // The wheel's rows take what the body has left after the caption (h-7, h-5 when short) and the log (h-5).
     <Section
-      title={text.title}
+      title={t(`${track}.title`)}
       columnsClassName="grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       bodyClassName="grid-rows-[minmax(0,1fr)_auto_auto] gap-y-0 [container-type:size] [--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_48px)/3))] short:[--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_40px)/3))]"
     >
@@ -57,7 +59,7 @@ export function RollTracker({
           values={values}
           value={selected}
           onChange={setSelected}
-          label={text.wheel}
+          label={t(`${track}.wheel`)}
           format={formatValue}
           disabled={stopped}
         />
@@ -72,7 +74,7 @@ export function RollTracker({
           onSubmit={(v) => onSubmit(player.id, v)}
           stopped={stopped}
           revealed={revealed}
-          text={text}
+          track={track}
           formatValue={formatValue}
           summarize={summarize}
         />
@@ -80,14 +82,14 @@ export function RollTracker({
       <span
         className={`col-span-3 row-start-2 flex h-7 items-end justify-center pb-1.5 font-stencil text-sm leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted short:h-5 short:pb-1 ${stopped ? LOCKED : 'opacity-70'}`}
       >
-        {copy.lastRolls}
+        {t('lastRolls')}
       </span>
     </Section>
   )
 }
 
 interface PlayerColumnProps
-  extends Pick<RollTrackerProps, 'text' | 'formatValue' | 'summarize'> {
+  extends Pick<RollTrackerProps, 'track' | 'formatValue' | 'summarize'> {
   /** 0 or 1: the ZSRR side (left of the wheel) or the USA side (right of it). */
   column: number
   player: Player
@@ -111,7 +113,7 @@ function PlayerColumn({
   onSubmit,
   stopped,
   revealed,
-  text,
+  track,
   formatValue,
   summarize,
 }: PlayerColumnProps) {
@@ -121,6 +123,8 @@ function PlayerColumn({
   // What the last tap did, for screen readers.
   const [notice, setNotice] = useState('')
 
+  const { t } = useTranslation()
+  const side = t(`sides.${player.id}`)
   const tone = TONE[player.id]
   const count = entries.length
   // Every entry counts towards the summary; the log only shows the newest few, oldest to newest (newest on the right).
@@ -128,7 +132,7 @@ function PlayerColumn({
 
   const submit = () => {
     onSubmit(value)
-    setNotice(copy.added(formatValue(value)))
+    setNotice(t('added', { value: formatValue(value) }))
     startRest()
   }
 
@@ -142,20 +146,20 @@ function PlayerColumn({
             takes the count's place. The second line keeps one height, so nothing moves on End. */}
         <div className="flex flex-col items-center gap-1 self-end pb-1.5 short:pb-1 tiny:pb-0.5">
           <span className={`font-stencil text-base leading-none font-extrabold uppercase tracking-[0.04em] ${tone.text}`}>
-            {player.label}
+            {side}
           </span>
           {revealed ? (
             <span className="h-5 font-stencil text-sm leading-5 font-extrabold uppercase tracking-[0.04em] text-ink">
-              {text.result}
+              {t(`${track}.result`)}
             </span>
           ) : (
-            <span className="h-5 font-mono text-xs leading-5 text-ink-muted">{rolls(count)}</span>
+            <span className="h-5 font-mono text-xs leading-5 text-ink-muted">{t('count.rolls', { count })}</span>
           )}
         </div>
         {/* Once the game has ended no more rolls are taken: the result stands in the button's place, as large. */}
         {revealed ? (
           <output
-            aria-label={text.resultFor(player.label)}
+            aria-label={t(`${track}.resultFor`, { side })}
             className={`flex h-(--wheel-item) items-center justify-center font-stencil text-[length:calc(var(--wheel-item)*0.8)] leading-none font-extrabold tabular-nums whitespace-nowrap ${tone.text}`}
           >
             {summarize(entries)}
@@ -163,7 +167,7 @@ function PlayerColumn({
         ) : (
           <button
             type="button"
-            aria-label={text.submit(player.label)}
+            aria-label={t(`${track}.submit`, { side })}
             onClick={submit}
             // With no game running it stays greyed out like the wheel; otherwise it only rests after a tap.
             disabled={stopped || resting}
@@ -181,10 +185,10 @@ function PlayerColumn({
       <div
         className={`${COLUMN[column]} row-start-3 flex h-5 min-w-0 items-center justify-center whitespace-nowrap text-ink-muted transition-opacity ${stopped ? LOCKED : ''}`}
       >
-        {count === 0 && <span className="font-mono text-xs opacity-70">{copy.noRolls}</span>}
+        {count === 0 && <span className="font-mono text-xs opacity-70">{t('noRolls')}</span>}
         {/* Centred under the button. Too narrow for every value: the oldest is clipped on the left, the newest stays in view. */}
         <ol
-          aria-label={text.log(player.label)}
+          aria-label={t(`${track}.log`, { side })}
           className="flex min-w-0 max-w-full justify-end gap-0.5 overflow-hidden font-mono text-xs leading-5"
         >
           {latest.map(({ v, i }) => {

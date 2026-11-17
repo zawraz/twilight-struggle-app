@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import type { SyncMode } from '../lib/useRoom'
 
 interface NewGameDialogProps {
@@ -7,13 +7,11 @@ interface NewGameDialogProps {
   onCancel: () => void
 }
 
-const CHOICES: { mode: SyncMode; label: string; hint: string }[] = [
-  { mode: 'offline', label: copy.newGameDialog.offline, hint: copy.newGameDialog.offlineHint },
-  { mode: 'online', label: copy.newGameDialog.online, hint: copy.newGameDialog.onlineHint },
-]
+const MODES: readonly SyncMode[] = ['offline', 'online']
 
 /** New Game's question: a game on this phone alone, or the one both phones share. */
 export function NewGameDialog({ onChoose, onCancel }: NewGameDialogProps) {
+  const { t } = useTranslation()
   const titleId = useId()
   const first = useRef<HTMLButtonElement>(null)
   // The latest handler, so a re-render doesn't move focus back to the first button.
@@ -41,18 +39,18 @@ export function NewGameDialog({ onChoose, onCancel }: NewGameDialogProps) {
         className="flex w-full max-w-sm flex-col gap-3 rounded-card border-2 border-gold bg-surface-raised p-4"
       >
         <h2 id={titleId} className="font-condensed text-sm font-semibold uppercase tracking-[0.08em] text-gold-text">
-          {copy.newGameDialog.title}
+          {t('newGameDialog.title')}
         </h2>
-        {CHOICES.map((choice, i) => (
+        {MODES.map((mode, i) => (
           <button
-            key={choice.mode}
+            key={mode}
             ref={i === 0 ? first : undefined}
             type="button"
-            onClick={() => onChoose(choice.mode)}
+            onClick={() => onChoose(mode)}
             className="flex flex-col items-start gap-0.5 rounded-counter border-2 border-line-strong px-3 py-2 text-left"
           >
-            <span className="font-condensed text-base font-semibold uppercase tracking-[0.08em] text-ink">{choice.label}</span>
-            <span className="text-sm text-ink-muted">{choice.hint}</span>
+            <span className="font-condensed text-base font-semibold uppercase tracking-[0.08em] text-ink">{t(`newGameDialog.${mode}`)}</span>
+            <span className="text-sm text-ink-muted">{t(`newGameDialog.${mode}Hint`)}</span>
           </button>
         ))}
         <button
@@ -60,7 +58,7 @@ export function NewGameDialog({ onChoose, onCancel }: NewGameDialogProps) {
           onClick={onCancel}
           className="h-9 rounded-counter border-2 border-line-strong font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted"
         >
-          {copy.newGameDialog.cancel}
+          {t('newGameDialog.cancel')}
         </button>
       </div>
     </div>

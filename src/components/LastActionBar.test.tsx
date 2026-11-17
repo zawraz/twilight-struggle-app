@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { copy } from '../copy'
+import { t } from '../test/t'
 import { newGame } from '../lib/game'
 import type { Move } from '../lib/room'
 import { playMoveSound } from '../lib/sound'
@@ -9,7 +9,7 @@ import { LastActionBar } from './LastActionBar'
 
 vi.mock('../lib/sound', () => ({ playMoveSound: vi.fn() }))
 
-const bar = () => screen.getByRole('region', { name: copy.cards.lastAction })
+const bar = () => screen.getByRole('region', { name: t('cards.lastAction') })
 const props = { undoable: true, onUndo: () => {} }
 
 describe('LastActionBar', () => {
@@ -43,8 +43,8 @@ describe('LastActionBar', () => {
     const played: Move = { type: 'card', id: 1, state: 'discarded', by: null, before: null }
     const removed: Move = { type: 'card', id: 2, state: 'removed', by: null, before: null }
     const turn: Move = { type: 'turn', turn: 2, armed: true }
-    const list = () => screen.queryByRole('list', { name: copy.cards.earlierMoves })
-    const toggle = () => screen.getByRole('button', { name: `${copy.cards.lastAction}:` })
+    const list = () => screen.queryByRole('list', { name: t('cards.earlierMoves') })
+    const toggle = () => screen.getByRole('button', { name: `${t('cards.lastAction')}:` })
 
     const { rerender } = render(<LastActionBar moves={[roll, played, removed]} game={game} {...props} />)
     expect(list()).not.toBeInTheDocument()
@@ -56,7 +56,7 @@ describe('LastActionBar', () => {
     rerender(<LastActionBar moves={[played, removed, turn]} game={game} {...props} />) // a new move
     expect(within(list()!).getAllByRole('listitem')).toHaveLength(2)
 
-    fireEvent.click(screen.getByRole('button', { name: copy.cards.undoLast(describeLast(turn)) }))
+    fireEvent.click(screen.getByRole('button', { name: t('cards.undoLast', { what: describeLast(turn) }) }))
     expect(list()).toBeInTheDocument() // undo leaves it open
 
     fireEvent.click(toggle())

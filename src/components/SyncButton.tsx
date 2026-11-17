@@ -1,6 +1,6 @@
 import { CloudOff, Users, X } from 'lucide-react'
 import { useState } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import type { OnlineGame } from '../lib/syncServer'
 import { useConfirmTap } from '../lib/useConfirmTap'
 import { useOnlineGame } from '../lib/useOnlineGame'
@@ -22,6 +22,7 @@ const ACTION = `flex h-10 items-center justify-center gap-1.5 rounded-counter bo
  * A cloud mark on the icon says an online phone has lost the server.
  */
 export function SyncButton({ sync, notify }: SyncButtonProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const online = sync.mode === 'online'
   const close = () => setOpen(false)
@@ -30,8 +31,8 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
     <>
       <button
         type="button"
-        aria-label={copy.sync.open}
-        title={copy.sync.open}
+        aria-label={t('sync.open')}
+        title={t('sync.open')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={`relative grid h-12 w-13 shrink-0 place-items-center max-[390px]:w-11 rounded-counter border-2 transition-colors ${
@@ -50,26 +51,26 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
       {open && (
         <>
           {/* Taps outside the panel close it. */}
-          <button type="button" aria-label={copy.sync.close} tabIndex={-1} onClick={close} className="fixed inset-0 z-20 cursor-default" />
+          <button type="button" aria-label={t('sync.close')} tabIndex={-1} onClick={close} className="fixed inset-0 z-20 cursor-default" />
           <div
             role="dialog"
-            aria-label={copy.sync.title}
+            aria-label={t('sync.title')}
             className="absolute top-full right-0 z-30 mt-1 flex w-72 max-w-full flex-col gap-3 rounded-counter border-2 border-line-strong bg-surface-raised p-3 shadow-lg"
           >
             <div className="flex items-center justify-between">
-              <h2 className={`${LABEL} text-ink-muted`}>{copy.sync.title}</h2>
-              <button type="button" aria-label={copy.sync.close} onClick={close} className="grid size-8 place-items-center text-ink-muted">
+              <h2 className={`${LABEL} text-ink-muted`}>{t('sync.title')}</h2>
+              <button type="button" aria-label={t('sync.close')} onClick={close} className="grid size-8 place-items-center text-ink-muted">
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
-            <p className={`${LABEL} ${online ? 'text-gold-text' : 'text-ink-muted'}`}>{online ? copy.sync.online : copy.sync.offline}</p>
+            <p className={`${LABEL} ${online ? 'text-gold-text' : 'text-ink-muted'}`}>{online ? t('sync.online') : t('sync.offline')}</p>
             {online ? (
               <OnlineBody
                 sync={sync}
                 onLeave={() => {
                   sync.leave()
                   close()
-                  notify({ text: copy.sync.left })
+                  notify({ text: t('sync.left') })
                 }}
               />
             ) : (
@@ -78,7 +79,7 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
                 onJoin={(game) => {
                   sync.join(game)
                   close()
-                  notify({ text: copy.sync.joined })
+                  notify({ text: t('sync.joined') })
                 }}
               />
             )}
@@ -90,13 +91,14 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
 }
 
 function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) {
+  const { t } = useTranslation()
   const status = sync.missing
-    ? copy.sync.missing
+    ? t('sync.missing')
     : !sync.connected
-      ? copy.sync.disconnected
+      ? t('sync.disconnected')
       : !sync.live
-        ? copy.sync.loading
-        : copy.sync.connected
+        ? t('sync.loading')
+        : t('sync.connected')
   const trouble = sync.missing || !sync.connected
   return (
     <>
@@ -104,7 +106,7 @@ function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) 
         {status}
       </p>
       <button type="button" onClick={onLeave} className={`${ACTION} border-line-strong text-ink`}>
-        {copy.sync.leave}
+        {t('sync.leave')}
       </button>
     </>
   )
@@ -112,33 +114,37 @@ function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) 
 
 /** Only mounted while the panel is open, so an offline phone looks at the server only then. */
 function OfflineBody({ sync, onJoin }: { sync: RoomSync; onJoin: (game: OnlineGame) => void }) {
+  const { t } = useTranslation()
   const check = useOnlineGame(sync.server, true)
   switch (check.status) {
     case 'checking':
-      return <p role="status" className="text-sm text-ink-muted">{copy.sync.checking}</p>
+      return <p role="status" className="text-sm text-ink-muted">{t('sync.checking')}</p>
     case 'none':
-      return <p role="status" className="text-sm text-ink-muted">{copy.sync.none}</p>
+      return <p role="status" className="text-sm text-ink-muted">{t('sync.none')}</p>
     case 'unreachable':
-      return <p role="status" className="text-sm text-danger">{copy.sync.unreachable}</p>
+      return <p role="status" className="text-sm text-danger">{t('sync.unreachable')}</p>
     case 'found':
       // An ended game has nothing left to play: no way in, only the way to a new one.
       if (check.game.state.game.ended) {
-        return <p role="status" className="text-sm text-ink-muted">{copy.sync.ended(check.game.state.cards.turn)}</p>
+        return <p role="status" className="text-sm text-ink-muted">{t('sync.ended', { turn: check.game.state.cards.turn })}</p>
       }
       return <Found game={check.game} onJoin={onJoin} />
   }
 }
 
 function Found({ game, onJoin }: { game: OnlineGame; onJoin: (game: OnlineGame) => void }) {
+  const { t } = useTranslation()
   // The second tap joins the game as it is then, not as it was at the first.
   const { armed, tap } = useConfirmTap(() => onJoin(game))
   const minutes = Math.max(0, Math.floor((Date.now() - game.updatedAt) / 60_000))
+  const ago = (m: number) =>
+    m < 1 ? t('sync.agoNow') : m < 60 ? t('sync.agoMinutes', { count: m }) : t('sync.agoHours', { count: Math.floor(m / 60) })
   return (
     <>
       <p role="status" className="text-sm text-ink">
-        {copy.sync.found(game.state.cards.turn, copy.sync.ago(minutes))}
+        {t('sync.found', { turn: game.state.cards.turn, ago: ago(minutes) })}
       </p>
-      <p className="text-sm text-danger">{copy.sync.joinWarning}</p>
+      <p className="text-sm text-danger">{t('sync.joinWarning')}</p>
       <div className="relative">
         {armed && <ConfirmCaption />}
         <button
@@ -147,7 +153,7 @@ function Found({ game, onJoin }: { game: OnlineGame; onJoin: (game: OnlineGame) 
           onClick={tap}
           className={`${ACTION} w-full ${armed ? 'border-danger bg-danger text-surface' : 'border-gold bg-gold text-on-gold'}`}
         >
-          {copy.sync.join}
+          {t('sync.join')}
         </button>
       </div>
     </>

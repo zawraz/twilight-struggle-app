@@ -1,4 +1,4 @@
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 
 const PLACEMENT = {
   above: 'bottom-full left-1/2 mb-0.5 -translate-x-1/2',
@@ -8,12 +8,13 @@ const PLACEMENT = {
 
 /** The small red "Potwierdź?" shown beside an armed control. Place it inside a `relative` wrapper. */
 export function ConfirmCaption({ placement = 'above' }: { placement?: keyof typeof PLACEMENT }) {
+  const { t } = useTranslation()
   return (
     <span
       role="alert"
       className={`pointer-events-none absolute whitespace-nowrap font-condensed text-[11px] font-semibold uppercase tracking-[0.06em] text-danger ${PLACEMENT[placement]}`}
     >
-      {copy.confirmQuestion}
+      {t('confirmQuestion')}
     </span>
   )
 }

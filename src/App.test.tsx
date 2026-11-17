@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import indexHtml from '../index.html?raw'
 import App from './App'
 import { ITEM_HEIGHT, SETTLE_MS } from './components/WheelPicker'
-import { copy } from './copy'
+import { t } from './test/t'
 import { STORAGE_KEY } from './lib/game'
 import { TAP_LOCK_MS } from './lib/useCooldown'
 import { CONFIRM_TIMEOUT_MS } from './lib/useConfirmTap'
@@ -37,7 +37,7 @@ async function endGame(user: User) {
 
 /** + acts at once, then rests a moment: waited out so it can be tapped again. */
 async function addFourOps(user: User, player: string) {
-  await user.click(screen.getByRole('button', { name: copy.fourOps.add(player) }))
+  await user.click(screen.getByRole('button', { name: t('fourOps.add', { side: player }) }))
   act(() => vi.advanceTimersByTime(TAP_LOCK_MS))
 }
 
@@ -53,28 +53,28 @@ describe('a fresh install', () => {
   it('opens on no game running: nothing can be recorded until New Game', async () => {
     localStorage.clear()
     const { user } = setup()
-    expect(within(header()).queryByRole('button', { name: copy.end })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: copy.fourOps.add('ZSRR') })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: copy.success.submit('ZSRR') })).toBeDisabled()
-    expect(screen.getByRole('button', { name: copy.dice.submit('USA') })).toBeDisabled()
+    expect(within(header()).queryByRole('button', { name: t('end') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('fourOps.add', { side: 'ZSRR' }) })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('success.submit', { side: 'ZSRR' }) })).toBeDisabled()
+    expect(screen.getByRole('button', { name: t('dice.submit', { side: 'USA' }) })).toBeDisabled()
     // Nothing recorded: no results to show in the buttons' place.
-    expect(screen.queryByRole('status', { name: copy.success.resultFor('ZSRR') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('success.resultFor', { side: 'ZSRR' }) })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: copy.tabs.cards }))
-    expect(screen.getByRole('button', { name: copy.cards.nextTurn })).toBeDisabled()
+    await user.click(screen.getByRole('tab', { name: t('tabs.cards') }))
+    expect(screen.getByRole('button', { name: t('cards.nextTurn') })).toBeDisabled()
 
-    await user.click(within(header()).getByRole('button', { name: copy.newGame }))
-    expect(within(header()).getByRole('button', { name: copy.end })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: copy.cards.nextTurn })).toBeEnabled()
-    await user.click(screen.getByRole('tab', { name: copy.tabs.log }))
-    expect(screen.getByRole('button', { name: copy.success.submit('ZSRR') })).toBeEnabled()
+    await user.click(within(header()).getByRole('button', { name: t('newGame') }))
+    expect(within(header()).getByRole('button', { name: t('end') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('cards.nextTurn') })).toBeEnabled()
+    await user.click(screen.getByRole('tab', { name: t('tabs.log') }))
+    expect(screen.getByRole('button', { name: t('success.submit', { side: 'ZSRR' }) })).toBeEnabled()
   })
 })
 
 describe('4 Ops Cards', () => {
-  const count = (player: string) => screen.getByRole('status', { name: copy.fourOps.count(player) })
-  const plus = (player: string) => screen.getByRole('button', { name: copy.fourOps.add(player) })
-  const minus = (player: string) => screen.getByRole('button', { name: copy.fourOps.remove(player) })
+  const count = (player: string) => screen.getByRole('status', { name: t('fourOps.count', { side: player }) })
+  const plus = (player: string) => screen.getByRole('button', { name: t('fourOps.add', { side: player }) })
+  const minus = (player: string) => screen.getByRole('button', { name: t('fourOps.remove', { side: player }) })
 
   it('starts at 0 for both players', () => {
     setup()
@@ -138,7 +138,7 @@ describe('4 Ops Cards', () => {
 })
 
 describe('wheel picker', () => {
-  const wheel = () => screen.getByRole('listbox', { name: copy.success.wheel })
+  const wheel = () => screen.getByRole('listbox', { name: t('success.wheel') })
   const selected = () => within(wheel()).getByRole('option', { selected: true })
 
   it('selects an option when tapped', async () => {
@@ -250,15 +250,15 @@ describe('wheel picker', () => {
 describe('Success Rolls', () => {
   const pick = (user: User, label: string) =>
     user.click(
-      within(screen.getByRole('listbox', { name: copy.success.wheel })).getByRole('option', { name: label }),
+      within(screen.getByRole('listbox', { name: t('success.wheel') })).getByRole('option', { name: label }),
     )
-  const confirm = (player: string) => screen.getByRole('button', { name: copy.success.submit(player) })
-  const log = (player: string) => screen.getByRole('list', { name: copy.success.log(player) })
+  const confirm = (player: string) => screen.getByRole('button', { name: t('success.submit', { side: player }) })
+  const log = (player: string) => screen.getByRole('list', { name: t('success.log', { side: player }) })
   const logged = (player: string) => within(log(player)).queryAllByRole('listitem').map((li) => li.textContent)
 
   it('offers only −5…+5 without 0', () => {
     setup()
-    const options = within(screen.getByRole('listbox', { name: copy.success.wheel }))
+    const options = within(screen.getByRole('listbox', { name: t('success.wheel') }))
       .getAllByRole('option')
       .map((o) => o.textContent)
     expect(options).toEqual(['+5', '+4', '+3', '+2', '+1', ...[1, 2, 3, 4, 5].map((n) => `${MINUS}${n}`)])
@@ -311,13 +311,13 @@ describe('Success Rolls', () => {
 
     const entries = within(log('ZSRR')).getAllByRole('listitem').map((li) => li.textContent)
     expect(entries).toEqual(['+3', `${MINUS}5`]) // newest on the right
-    expect(within(section(copy.success.title)).getByText('2 rzuty')).toBeInTheDocument()
-    expect(screen.queryByRole('status', { name: copy.success.resultFor('ZSRR') })).not.toBeInTheDocument()
+    expect(within(section(t('success.title'))).getByText('2 rzuty')).toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('success.resultFor', { side: 'ZSRR' }) })).not.toBeInTheDocument()
   })
 
   it('says there are no rolls yet before the first one', () => {
     setup()
-    expect(within(section(copy.success.title)).getAllByText('Brak rzutów')).toHaveLength(2)
+    expect(within(section(t('success.title'))).getAllByText('Brak rzutów')).toHaveLength(2)
   })
 
   it('shows only the last 3 rolls in the log but counts them all', async () => {
@@ -329,16 +329,16 @@ describe('Success Rolls', () => {
 
     const entries = within(log('ZSRR')).getAllByRole('listitem').map((li) => li.textContent)
     expect(entries).toEqual(['+3', '+2', `${MINUS}1`]) // oldest of the last 3 on the left, newest on the right
-    expect(within(section(copy.success.title)).getByText('Ostatnie 3 rzuty:')).toBeInTheDocument()
-    expect(within(section(copy.success.title)).getByText('5 rzutów')).toBeInTheDocument()
+    expect(within(section(t('success.title'))).getByText('Ostatnie 3 rzuty:')).toBeInTheDocument()
+    expect(within(section(t('success.title'))).getByText('5 rzutów')).toBeInTheDocument()
 
     await endGame(user)
-    expect(screen.getByRole('status', { name: copy.success.resultFor('ZSRR') })).toHaveTextContent('+13')
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'ZSRR' }) })).toHaveTextContent('+13')
   })
 
   it('shares one wheel between the players, each button adding its value to its own side', async () => {
     const { user } = setup()
-    expect(within(section(copy.success.title)).getAllByRole('listbox')).toHaveLength(1)
+    expect(within(section(t('success.title'))).getAllByRole('listbox')).toHaveLength(1)
     await pick(user, '+3')
     await submitRoll(user, confirm('USA'))
     await submitRoll(user, confirm('ZSRR'))
@@ -358,19 +358,19 @@ describe('Success Rolls', () => {
     await submitRoll(user, confirm('USA'))
 
     await endGame(user)
-    expect(screen.getByRole('status', { name: copy.success.resultFor('ZSRR') })).toHaveTextContent('+2')
-    expect(screen.getByRole('status', { name: copy.success.resultFor('USA') })).toHaveTextContent(`${MINUS}4`)
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'ZSRR' }) })).toHaveTextContent('+2')
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).toHaveTextContent(`${MINUS}4`)
   })
 })
 
 describe('Dice EV', () => {
   const pick = (user: User, label: string) =>
-    user.click(within(screen.getByRole('listbox', { name: copy.dice.wheel })).getByRole('option', { name: label }))
-  const add = (player: string) => screen.getByRole('button', { name: copy.dice.submit(player) })
+    user.click(within(screen.getByRole('listbox', { name: t('dice.wheel') })).getByRole('option', { name: label }))
+  const add = (player: string) => screen.getByRole('button', { name: t('dice.submit', { side: player }) })
 
   it('offers 6 to 1, highest on top', () => {
     setup()
-    const options = within(screen.getByRole('listbox', { name: copy.dice.wheel }))
+    const options = within(screen.getByRole('listbox', { name: t('dice.wheel') }))
       .getAllByRole('option')
       .map((o) => o.textContent)
     expect(options).toEqual(['6', '5', '4', '3', '2', '1'])
@@ -381,15 +381,15 @@ describe('Dice EV', () => {
     const buttons = [
       add('ZSRR'),
       add('USA'),
-      screen.getByRole('button', { name: copy.success.submit('ZSRR') }),
-      screen.getByRole('button', { name: copy.success.submit('USA') }),
+      screen.getByRole('button', { name: t('success.submit', { side: 'ZSRR' }) }),
+      screen.getByRole('button', { name: t('success.submit', { side: 'USA' }) }),
     ]
     for (const button of buttons) {
       expect(button).toHaveTextContent('')
       expect(button.querySelector('svg')).toBeInTheDocument()
     }
     expect(add('ZSRR').className.replaceAll('ussr', 'X')).toBe(
-      screen.getByRole('button', { name: copy.success.submit('ZSRR') }).className.replaceAll('ussr', 'X'),
+      screen.getByRole('button', { name: t('success.submit', { side: 'ZSRR' }) }).className.replaceAll('ussr', 'X'),
     )
   })
 
@@ -400,29 +400,29 @@ describe('Dice EV', () => {
     await pick(user, '3')
     await submitRoll(user, add('USA'))
     await submitRoll(user, add('USA')) // 3 again
-    expect(screen.queryByRole('status', { name: copy.dice.resultFor('USA') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('dice.resultFor', { side: 'USA' }) })).not.toBeInTheDocument()
 
     await endGame(user)
-    expect(screen.getByRole('status', { name: copy.dice.resultFor('USA') })).toHaveTextContent('4,00')
-    expect(screen.getByRole('status', { name: copy.dice.resultFor('ZSRR') })).toHaveTextContent('—')
+    expect(screen.getByRole('status', { name: t('dice.resultFor', { side: 'USA' }) })).toHaveTextContent('4,00')
+    expect(screen.getByRole('status', { name: t('dice.resultFor', { side: 'ZSRR' }) })).toHaveTextContent('—')
   })
 
   it('keeps Dice EV separate from Success Rolls', async () => {
     const { user } = setup()
     await submitRoll(user, add('ZSRR'))
     await endGame(user)
-    expect(screen.getByRole('status', { name: copy.success.resultFor('ZSRR') })).toHaveTextContent('0')
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'ZSRR' }) })).toHaveTextContent('0')
   })
 })
 
 describe('header: End and New Game', () => {
-  const opsCount = (player: string) => screen.getByRole('status', { name: copy.fourOps.count(player) })
+  const opsCount = (player: string) => screen.getByRole('status', { name: t('fourOps.count', { side: player }) })
 
   async function playSomeRounds(user: User) {
     await addFourOps(user, 'ZSRR')
     await addFourOps(user, 'ZSRR')
-    await submitRoll(user, screen.getByRole('button', { name: copy.success.submit('USA') })) // +1
-    await submitRoll(user, screen.getByRole('button', { name: copy.dice.submit('USA') })) // 4
+    await submitRoll(user, screen.getByRole('button', { name: t('success.submit', { side: 'USA' }) })) // +1
+    await submitRoll(user, screen.getByRole('button', { name: t('dice.submit', { side: 'USA' }) })) // 4
   }
 
   it('names the app and holds the End button', () => {
@@ -443,11 +443,11 @@ describe('header: End and New Game', () => {
     expect(end).toHaveAttribute('data-armed', 'true')
     expect(end).toHaveClass('bg-danger')
     expect(within(header()).getByText('Potwierdź?')).toBeVisible()
-    expect(screen.queryByRole('status', { name: copy.success.resultFor('USA') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).not.toBeInTheDocument()
 
     await user.click(end)
-    expect(screen.getByRole('status', { name: copy.success.resultFor('USA') })).toHaveTextContent('+1')
-    expect(screen.getByRole('status', { name: copy.dice.resultFor('USA') })).toHaveTextContent('4,00')
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).toHaveTextContent('+1')
+    expect(screen.getByRole('status', { name: t('dice.resultFor', { side: 'USA' }) })).toHaveTextContent('4,00')
   })
 
   it('cancels a pending End after a timeout', () => {
@@ -458,7 +458,7 @@ describe('header: End and New Game', () => {
     expect(within(header()).getByRole('button', { name: 'Zakończ grę' })).toHaveAttribute('data-armed', 'false')
 
     fireEvent.click(within(header()).getByRole('button', { name: 'Zakończ grę' }))
-    expect(screen.queryByRole('status', { name: copy.success.resultFor('USA') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).not.toBeInTheDocument()
   })
 
   it('swaps End for New Game and locks the trackers', async () => {
@@ -468,19 +468,19 @@ describe('header: End and New Game', () => {
 
     expect(within(header()).queryByRole('button', { name: 'Zakończ grę' })).not.toBeInTheDocument()
     expect(within(header()).getByRole('button', { name: 'Nowa gra' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: copy.fourOps.add('ZSRR') })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: copy.fourOps.remove('ZSRR') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('fourOps.add', { side: 'ZSRR' }) })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('fourOps.remove', { side: 'ZSRR' }) })).not.toBeInTheDocument()
     // The results stand where the confirm buttons were.
-    expect(screen.queryByRole('button', { name: copy.success.submit('USA') })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: copy.dice.submit('USA') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('success.submit', { side: 'USA' }) })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('dice.submit', { side: 'USA' }) })).not.toBeInTheDocument()
     // The wheels lock too: greyed out, and a tap on another value does nothing.
-    const wheel = screen.getByRole('listbox', { name: copy.dice.wheel })
+    const wheel = screen.getByRole('listbox', { name: t('dice.wheel') })
     expect(wheel).toHaveAttribute('aria-disabled', 'true')
     await user.click(within(wheel).getByRole('option', { name: '6' }))
     expect(within(wheel).getByRole('option', { selected: true })).toHaveTextContent('4')
     // The four-ops counts and each summary stay at full strength.
     expect(opsCount('ZSRR')).toHaveTextContent('2')
-    expect(screen.getByRole('status', { name: copy.success.resultFor('USA') })).toHaveTextContent('+1')
+    expect(screen.getByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).toHaveTextContent('+1')
   })
 
   it('resets everything on a single New Game tap', async () => {
@@ -494,9 +494,9 @@ describe('header: End and New Game', () => {
     await user.click(within(header()).getByRole('tab', { name: 'Dziennik' }))
     expect(opsCount('ZSRR')).toHaveTextContent('0')
     expect(screen.getAllByText('Brak rzutów')).toHaveLength(4)
-    expect(screen.queryByRole('status', { name: copy.success.resultFor('USA') })).not.toBeInTheDocument()
+    expect(screen.queryByRole('status', { name: t('success.resultFor', { side: 'USA' }) })).not.toBeInTheDocument()
     expect(within(header()).getByRole('button', { name: 'Zakończ grę' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: copy.fourOps.add('ZSRR') })).toBeEnabled()
+    expect(screen.getByRole('button', { name: t('fourOps.add', { side: 'ZSRR' }) })).toBeEnabled()
   })
 })
 
@@ -523,7 +523,7 @@ describe('header tabs', () => {
     expect(tab('Karty')).toHaveTextContent('') // icon only
 
     expect(tab('Dziennik')).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel', { name: 'Dziennik' })).toContainElement(section(copy.fourOps.title))
+    expect(screen.getByRole('tabpanel', { name: 'Dziennik' })).toContainElement(section(t('fourOps.title')))
   })
 
   it('switches to Karty and hides the log', async () => {
@@ -532,7 +532,7 @@ describe('header tabs', () => {
     expect(tab('Karty')).toHaveAttribute('aria-selected', 'true')
     expect(tab('Dziennik')).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tabpanel', { name: 'Karty' })).toBeVisible()
-    expect(screen.queryByRole('region', { name: copy.fourOps.title })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: t('fourOps.title') })).not.toBeInTheDocument()
   })
 
   it('toggles when the selected tab is tapped', async () => {
@@ -545,7 +545,7 @@ describe('header tabs', () => {
 
   it('keeps the log as it was after a round trip', async () => {
     const { user } = setup()
-    const wheel = () => screen.getByRole('listbox', { name: copy.success.wheel })
+    const wheel = () => screen.getByRole('listbox', { name: t('success.wheel') })
     await user.click(within(wheel()).getByRole('option', { name: '+4' }))
     await user.click(tab('Karty'))
     await user.click(tab('Dziennik'))
@@ -612,7 +612,7 @@ describe('Polish interface', () => {
     expect(screen.getAllByText('Brak rzutów')).toHaveLength(4)
     expect(screen.getAllByText('Ostatnie 3 rzuty:')).toHaveLength(2) // one caption shared by both players
 
-    await submitRoll(user, screen.getByRole('button', { name: copy.dice.submit('USA') }))
+    await submitRoll(user, screen.getByRole('button', { name: t('dice.submit', { side: 'USA' }) }))
     expect(screen.getAllByText('Brak rzutów')).toHaveLength(3)
     await endGame(user)
     expect(screen.getAllByText('Suma')).toHaveLength(2)
@@ -630,26 +630,26 @@ describe('saved progress', () => {
     const { user, unmount } = setup()
     await addFourOps(user, 'USA')
     await user.click(
-      within(screen.getByRole('listbox', { name: copy.success.wheel })).getByRole('option', { name: '+4' }),
+      within(screen.getByRole('listbox', { name: t('success.wheel') })).getByRole('option', { name: '+4' }),
     )
-    await submitRoll(user, screen.getByRole('button', { name: copy.success.submit('ZSRR') }))
+    await submitRoll(user, screen.getByRole('button', { name: t('success.submit', { side: 'ZSRR' }) }))
     unmount()
 
     setup()
-    expect(screen.getByRole('status', { name: copy.fourOps.count('USA') })).toHaveTextContent('1')
-    expect(within(screen.getByRole('list', { name: copy.success.log('ZSRR') })).getByRole('listitem')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: t('fourOps.count', { side: 'USA' }) })).toHaveTextContent('1')
+    expect(within(screen.getByRole('list', { name: t('success.log', { side: 'ZSRR' }) })).getByRole('listitem')).toHaveTextContent(
       '+4',
     )
   })
 
   it('restores an ended game with its results and New Game', async () => {
     const { user, unmount } = setup()
-    await submitRoll(user, screen.getByRole('button', { name: copy.dice.submit('ZSRR') }))
+    await submitRoll(user, screen.getByRole('button', { name: t('dice.submit', { side: 'ZSRR' }) }))
     await endGame(user)
     unmount()
 
     setup()
-    expect(screen.getByRole('status', { name: copy.dice.resultFor('ZSRR') })).toHaveTextContent('4,00')
+    expect(screen.getByRole('status', { name: t('dice.resultFor', { side: 'ZSRR' }) })).toHaveTextContent('4,00')
     expect(within(header()).getByRole('button', { name: 'Nowa gra' })).toBeInTheDocument()
   })
 
@@ -661,36 +661,36 @@ describe('saved progress', () => {
     unmount()
 
     setup()
-    expect(screen.getByRole('status', { name: copy.fourOps.count('USA') })).toHaveTextContent('0')
+    expect(screen.getByRole('status', { name: t('fourOps.count', { side: 'USA' }) })).toHaveTextContent('0')
     expect(within(header()).getByRole('button', { name: 'Zakończ grę' })).toBeInTheDocument()
   })
 
   it('starts fresh when the saved game is unreadable', () => {
     localStorage.setItem(STORAGE_KEY, '{not json')
     setup()
-    expect(screen.getByRole('status', { name: copy.fourOps.count('ZSRR') })).toHaveTextContent('0')
+    expect(screen.getByRole('status', { name: t('fourOps.count', { side: 'ZSRR' }) })).toHaveTextContent('0')
   })
 })
 
 describe('Last move', () => {
   const lastMove = (text: string) => within(header()).getByRole('status', { name: text })
   const undoLast = () => within(header()).getByRole('button', { name: /^Cofnij: / })
-  const submit = (player: string) => screen.getByRole('button', { name: copy.dice.submit(player) })
-  const diceLog = (player: string) => screen.getByRole('list', { name: copy.dice.log(player) })
+  const submit = (player: string) => screen.getByRole('button', { name: t('dice.submit', { side: player }) })
+  const diceLog = (player: string) => screen.getByRole('list', { name: t('dice.log', { side: player }) })
 
   it('shows a roll from either track and takes it back, with no time limit', async () => {
     const { user } = setup()
     await submitRoll(user, submit('USA'))
-    expect(lastMove(`${copy.dice.wheel}: USA 4`)).toBeInTheDocument()
+    expect(lastMove(`${t('dice.wheel')}: USA 4`)).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(60_000))
     await user.click(undoLast())
     expect(within(diceLog('USA')).queryAllByRole('listitem')).toHaveLength(0)
-    expect(lastMove(copy.cards.noLastAction)).toBeInTheDocument()
+    expect(lastMove(t('cards.noLastAction'))).toBeInTheDocument()
   })
 
   it('flashes a new move in, even a repeat of the last one, but not one taken back', async () => {
     const { user } = setup()
-    const flash = () => within(header()).getByRole('region', { name: copy.cards.lastAction })
+    const flash = () => within(header()).getByRole('region', { name: t('cards.lastAction') })
     await submitRoll(user, submit('USA'))
     const first = flash()
     expect(first).toHaveAttribute('data-flash', 'true')
@@ -704,16 +704,16 @@ describe('Last move', () => {
 
     const beforeUndo = flash()
     await user.click(undoLast())
-    expect(lastMove(`${copy.dice.wheel}: USA 4`)).toBeInTheDocument()
+    expect(lastMove(`${t('dice.wheel')}: USA 4`)).toBeInTheDocument()
     expect(flash()).toBe(beforeUndo) // the move before it shows without a flash
   })
 
   it('shows a 4 Ops count moved by hand and takes it back', async () => {
     const { user } = setup()
     await addFourOps(user, 'ZSRR')
-    expect(lastMove(`${copy.fourOps.title}: ZSRR +1`)).toBeInTheDocument()
+    expect(lastMove(`${t('fourOps.title')}: ZSRR +1`)).toBeInTheDocument()
     await user.click(undoLast())
-    expect(screen.getByRole('status', { name: copy.fourOps.count('ZSRR') })).toHaveTextContent('0')
+    expect(screen.getByRole('status', { name: t('fourOps.count', { side: 'ZSRR' }) })).toHaveTextContent('0')
   })
 
   it('takes back two moves in a row, then shows the third with its undo off', async () => {
@@ -722,11 +722,11 @@ describe('Last move', () => {
     await submitRoll(user, submit('ZSRR'))
     await submitRoll(user, submit('USA'))
     await user.click(undoLast())
-    expect(lastMove(`${copy.dice.wheel}: ZSRR 4`)).toBeInTheDocument()
+    expect(lastMove(`${t('dice.wheel')}: ZSRR 4`)).toBeInTheDocument()
     await user.click(undoLast())
-    expect(lastMove(`${copy.fourOps.title}: USA +1`)).toBeInTheDocument()
+    expect(lastMove(`${t('fourOps.title')}: USA +1`)).toBeInTheDocument()
     expect(within(header()).queryByRole('button', { name: /^Cofnij: / })).not.toBeInTheDocument()
-    expect(screen.getByRole('status', { name: copy.fourOps.count('USA') })).toHaveTextContent('1')
+    expect(screen.getByRole('status', { name: t('fourOps.count', { side: 'USA' }) })).toHaveTextContent('1')
   })
 
   it('cannot take a move back once the game has ended', async () => {

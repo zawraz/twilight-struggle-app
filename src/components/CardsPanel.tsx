@@ -2,6 +2,7 @@ import {
   ArrowDownWideNarrow,
   ChevronRight,
   Hand,
+  Languages,
   Layers,
   PanelBottom,
   Pin,
@@ -14,7 +15,8 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type Dispatch, type PointerEvent, type ReactNode } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
+import { LANGUAGES, setLanguage, type Language } from '../i18n'
 import {
   CARD_STATES,
   cardsReducer,
@@ -32,7 +34,7 @@ import {
   type CardsState,
   type CardState,
 } from '../lib/cardGame'
-import { CARD_SIDES, PHASES, phaseStarted, type CardSide } from '../lib/cards'
+import { CARD_SIDES, cardName, cardNameById, PHASES, phaseStarted, type CardSide } from '../lib/cards'
 import { loadView, NO_FILTERS, saveView, type Filters } from '../lib/cardsView'
 import type { PlayerId } from '../lib/players'
 import type { RoomAction } from '../lib/room'
@@ -74,7 +76,7 @@ const pileOf = (state: CardState): Pile => (PLAYED_RANK[state] === 0 ? 'availabl
 const PILES = [
   {
     id: 'available',
-    label: copy.cards.piles.available,
+    label: 'cards.piles.available',
     icon: (
       <>
         <Layers className="size-4" aria-hidden="true" />
@@ -87,7 +89,7 @@ const PILES = [
   },
   {
     id: 'played',
-    label: copy.cards.piles.played,
+    label: 'cards.piles.played',
     icon: (
       <>
         <Play className="size-3.5" aria-hidden="true" />
@@ -104,7 +106,7 @@ const PILE_ID = 'pile'
 type Screen = Pile | 'hand'
 /** The screens in the footer's order, left to right. */
 const SCREENS: readonly Screen[] = ['available', 'played', 'hand']
-const HAND_TAB = { id: 'hand', label: copy.cards.handScreen, icon: <Hand className="size-4" aria-hidden="true" /> } as const
+const HAND_TAB = { id: 'hand', label: 'cards.handScreen', icon: <Hand className="size-4" aria-hidden="true" /> } as const
 
 interface CardsPanelProps {
   cards: CardsState
@@ -131,6 +133,11 @@ interface Play {
 
 /** The Karty tab: the turn, card counts, filters and the checklist itself. */
 export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsFourOps, myHand, locked = false }: CardsPanelProps) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.language as Language
+  // The footer tabs, named in the app's language.
+  const piles = PILES.map((tab) => ({ ...tab, label: t(tab.label) }))
+  const handTab = { ...HAND_TAB, label: t(HAND_TAB.label) }
   const [openId, setOpenId] = useState<number | null>(null)
   // A 4 Ops card waiting to hear who played it.
   const [asking, setAsking] = useState<Play | null>(null)
@@ -162,9 +169,9 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
   const pending = cards.pending
   // A revealed hand is the other player's: the cards this player holds can't be in it.
   const pickable = pickableIds(cards).filter((id) => !(isReveal(pending) && myHand.has(id)))
-  // By ops value, so a phase that joins mixes in with the rest; within a value, alphabetically.
+  // By ops value, so a phase that joins mixes in with the rest; within a value, alphabetically in the app's language.
   const inPlay = [...cardsInPlay(cards.turn)].sort(
-    (a, b) => a.value - b.value || a.name.localeCompare(b.name, 'pl'),
+    (a, b) => a.value - b.value || cardName(a, language).localeCompare(cardName(b, language), language),
   )
   const startedPhases = PHASES.filter((phase) => phaseStarted(phase, cards.turn))
   // A phase chip left on while going back past its start would hide every card without showing why.
@@ -226,7 +233,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
     // Going back the turn is what takes its reshuffle back.
     if (entersWithReshuffle(cards)) {
       const back = discardedIds(cards).length
-      notify({ text: back > 0 ? copy.cards.reshuffled(back) : copy.cards.deckRanOut, undo: previousTurn })
+      notify({ text: back > 0 ? t('cards.reshuffled', { count: back }) : t('cards.deckRanOut'), undo: previousTurn })
     } else onToastStale()
     setOpenId(null)
     lockTurn()
@@ -337,7 +344,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         pending !== null ? 'grid-rows-[auto_auto_1fr]' : screens ? 'grid-rows-[auto_1fr_auto]' : 'grid-rows-[auto_1fr]'
       }`}
     >
-      <section aria-label={copy.cards.turn} className="flex flex-col gap-2 rounded-card border border-line bg-surface-raised p-2">
+      <section aria-label={t('cards.turn')} className="flex flex-col gap-2 rounded-card border border-line bg-surface-raised p-2">
         {/* Mirrored around the counts: the hand, the filters and the deck on the left, the turn and its button on the right.
             The outer columns share the space left over equally, so the counts sit dead centre,
             and each number is centred between its button and the counts.
@@ -360,7 +367,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
             )}
             <button
               type="button"
-              aria-label={copy.cards.filters}
+              aria-label={t('cards.filters')}
               aria-pressed={filtersShown}
               onClick={() => setFiltersShown((s) => !s)}
               disabled={pending !== null}
@@ -382,11 +389,11 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
                 so the deck sits midway between the button and the counts' icons. */}
             <div
               className="relative min-w-0 flex-1 font-mono text-xs -mr-[calc(3ch+16px)]"
-              aria-label={copy.cards.deckCount(cards.deck)}
+              aria-label={t('cards.deckCount', { count: cards.deck })}
               role="status"
             >
               <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 font-stencil text-xs leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted">
-                {copy.cards.deck}
+                {t('cards.deck')}
               </span>
               <span className="block min-w-[2ch] text-center font-stencil text-3xl leading-none font-extrabold tabular-nums">{cards.deck}</span>
             </div>
@@ -395,7 +402,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
               Each number gets room for two digits and the Shuttle Diplomacy pin always has its place, so nothing shifts. */}
           <div
             role="group"
-            aria-label={copy.cards.counts}
+            aria-label={t('cards.counts')}
             // Padded left by what the right side has over the left (a divider and a number: 3ch and its 8px of room),
             // so the divider between the red and blue numbers sits dead centre, under the header's Iron Curtain gap.
             className="grid justify-self-center grid-cols-[auto_auto_auto_auto_auto_auto_auto] pl-[calc(3ch+8px)] font-mono text-xs leading-4 tabular-nums"
@@ -406,13 +413,13 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
               const [ussr, us, neutral] = CARD_SIDES.map(count)
               // The card in play sits beside the discard pile it goes to next.
               const shuttle = state === 'discarded' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play'
-              const label = copy.cards.countFor(copy.cards.states[state], ussr, us, neutral)
+              const label = t('cards.countFor', { state: t(`cards.states.${state}`), ussr, us, neutral })
               return (
                 <div
                   key={state}
                   role="img"
                   className="col-span-7 grid h-4 grid-cols-subgrid items-center text-right"
-                  aria-label={shuttle ? copy.cards.withInPlay(label) : label}
+                  aria-label={shuttle ? t('cards.withInPlay', { count: label }) : label}
                 >
                   <span className="mr-2.5 grid w-4 place-items-center">{STATE_ICON[state]}</span>
                   <span className={`w-[2ch] ${SIDE_TEXT.ussr}`}>{ussr}</span>
@@ -426,15 +433,15 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
             })}
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative flex-1" aria-label={copy.cards.turnOf(cards.turn)} role="status">
+            <div className="relative flex-1" aria-label={t('cards.turnOf', { turn: cards.turn })} role="status">
               <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 font-stencil text-xs leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted">
-                {copy.cards.turn}
+                {t('cards.turn')}
               </span>
               <span className="block min-w-[2ch] text-center font-stencil text-3xl leading-none font-extrabold tabular-nums">{cards.turn}</span>
             </div>
             <button
               type="button"
-              aria-label={copy.cards.nextTurn}
+              aria-label={t('cards.nextTurn')}
               onClick={nextTurn}
               disabled={turnLocked || turnBlocked}
               // On the last turn, or with an event to resolve, it stays disabled: no easing back.
@@ -447,89 +454,98 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         </div>
         {filtersShown && pending === null && (
           <div className="grid gap-1.5 border-t border-line pt-2">
-            <ChipGroup label={copy.cards.filterGroups.player}>
+            <ChipGroup label={t('cards.filterGroups.player')}>
               {CARD_SIDES.map((side) => (
                 <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
-                  <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{copy.cards.sides[side]}</span>
+                  <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{t(`cards.sides.${side}`)}</span>
                 </Chip>
               ))}
             </ChipGroup>
             {startedPhases.length > 1 && (
-              <ChipGroup label={copy.cards.filterGroups.phase}>
+              <ChipGroup label={t('cards.filterGroups.phase')}>
                 {startedPhases.map((phase) => (
                   <Chip key={phase} pressed={filters.phase.includes(phase)} onClick={() => toggle('phase', phase)}>
-                    {copy.cards.phases[phase]}
+                    {t(`cards.phases.${phase}`)}
                   </Chip>
                 ))}
               </ChipGroup>
             )}
-            <ChipGroup label={copy.cards.filterGroups.state}>
+            <ChipGroup label={t('cards.filterGroups.state')}>
               {CARD_STATES.map((state) => (
                 <Chip key={state} pressed={filters.state.includes(state)} onClick={() => toggle('state', state)}>
                   {STATE_CHIP_ICON[state]}
-                  <span className="sr-only">{copy.cards.states[state]}</span>
+                  <span className="sr-only">{t(`cards.states.${state}`)}</span>
                   {state === 'available' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play' && (
                     <Pin
                       className={`size-3.5 ${filters.state.includes(state) ? '' : 'text-go'}`}
                       strokeWidth={2.5}
-                      aria-label={copy.cards.withShuttle}
+                      aria-label={t('cards.withShuttle')}
                       role="img"
                     />
                   )}
                 </Chip>
               ))}
             </ChipGroup>
-            <ChipGroup label={copy.cards.filterGroups.screen}>
-              <Chip pressed={!multiScreen} onClick={() => setMultiScreen(false)} label={copy.cards.singleScreen}>
+            <ChipGroup label={t('cards.filterGroups.screen')}>
+              <Chip pressed={!multiScreen} onClick={() => setMultiScreen(false)} label={t('cards.singleScreen')}>
                 <Square className="size-4" aria-hidden="true" />
-                {copy.cards.singleScreenShort}
+                {t('cards.singleScreenShort')}
               </Chip>
-              <Chip pressed={multiScreen} onClick={() => setMultiScreen(true)} label={copy.cards.multiScreen}>
+              <Chip pressed={multiScreen} onClick={() => setMultiScreen(true)} label={t('cards.multiScreen')}>
                 <PanelBottom className="size-4" aria-hidden="true" />
-                {copy.cards.multiScreenShort}
+                {t('cards.multiScreenShort')}
               </Chip>
             </ChipGroup>
             {multiScreen && (
-              <ChipGroup label={copy.cards.filterGroups.swipe}>
-                <Chip pressed={!swipeScreens} onClick={() => setSwipeScreens(false)} label={copy.cards.swipeCards}>
-                  {copy.cards.swipeCardsShort}
+              <ChipGroup label={t('cards.filterGroups.swipe')}>
+                <Chip pressed={!swipeScreens} onClick={() => setSwipeScreens(false)} label={t('cards.swipeCards')}>
+                  {t('cards.swipeCardsShort')}
                 </Chip>
-                <Chip pressed={swipeScreens} onClick={() => setSwipeScreens(true)} label={copy.cards.swipeScreens}>
-                  {copy.cards.swipeScreensShort}
+                <Chip pressed={swipeScreens} onClick={() => setSwipeScreens(true)} label={t('cards.swipeScreens')}>
+                  {t('cards.swipeScreensShort')}
                 </Chip>
               </ChipGroup>
             )}
-            <ChipGroup label={copy.cards.filterGroups.hold}>
-              <Chip pressed={shortHold === 'theirs'} onClick={() => setShortHold('theirs')} label={copy.cards.shortHoldTheirs}>
+            <ChipGroup label={t('cards.filterGroups.hold')}>
+              <Chip pressed={shortHold === 'theirs'} onClick={() => setShortHold('theirs')} label={t('cards.shortHoldTheirs')}>
                 <Hand className={`size-4 ${shortHold === 'theirs' ? '' : 'text-gold-text'}`} aria-hidden="true" />
-                {copy.cards.shortHoldTheirsShort}
+                {t('cards.shortHoldTheirsShort')}
               </Chip>
-              <Chip pressed={shortHold === 'mine'} onClick={() => setShortHold('mine')} label={copy.cards.shortHoldMine}>
+              <Chip pressed={shortHold === 'mine'} onClick={() => setShortHold('mine')} label={t('cards.shortHoldMine')}>
                 <Hand className="size-4" aria-hidden="true" />
-                {copy.cards.shortHoldMineShort}
+                {t('cards.shortHoldMineShort')}
               </Chip>
             </ChipGroup>
-            <ChipGroup label={copy.cards.filterGroups.sound}>
-              <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={copy.cards.sound}>
+            <ChipGroup label={t('cards.filterGroups.sound')}>
+              <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={t('cards.sound')}>
                 {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-                {copy.cards.soundShort}
+                {t('cards.soundShort')}
               </Chip>
+            </ChipGroup>
+            {/* Each language named in itself, so it can be found from the other one. */}
+            <ChipGroup label={t('language.label')}>
+              {LANGUAGES.map((lng) => (
+                <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
+                  {lng === LANGUAGES[0] && <Languages className="size-4" aria-hidden="true" />}
+                  {t(`language.${lng}Short`)}
+                </Chip>
+              ))}
             </ChipGroup>
             {/* Two screens put the played cards on their own already, leaving the order nothing to show. */}
             {!multiScreen ? (
-              <ChipGroup label={copy.cards.filterGroups.order}>
-                <Chip pressed={playedLast} onClick={() => setPlayedLast((s) => !s)} label={copy.cards.playedLast}>
+              <ChipGroup label={t('cards.filterGroups.order')}>
+                <Chip pressed={playedLast} onClick={() => setPlayedLast((s) => !s)} label={t('cards.playedLast')}>
                   <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
-                  {copy.cards.playedLastShort}
+                  {t('cards.playedLastShort')}
                 </Chip>
                 {activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
               </ChipGroup>
             ) : (
               // The played cards' own screen already sets them apart, so their dimming can go.
-              <ChipGroup label={copy.cards.filterGroups.look}>
-                <Chip pressed={dimPlayed} onClick={() => setDimPlayed((s) => !s)} label={copy.cards.dimPlayed}>
+              <ChipGroup label={t('cards.filterGroups.look')}>
+                <Chip pressed={dimPlayed} onClick={() => setDimPlayed((s) => !s)} label={t('cards.dimPlayed')}>
                   <SunDim className="size-4" aria-hidden="true" />
-                  {copy.cards.dimPlayedShort}
+                  {t('cards.dimPlayedShort')}
                 </Chip>
                 {activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
               </ChipGroup>
@@ -541,7 +557,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
       {pending !== null && <EventPicker event={pending} count={picks.length} onConfirm={confirmPicks} disabled={locked} />}
 
       <ul
-        aria-label={copy.cards.list}
+        aria-label={t('cards.list')}
         id={screens ? `${PILE_ID}-panel-${current}` : undefined}
         // The browser keeps the vertical scroll; a sideways swipe is left to move between the screens.
         {...(screenSwipe && {
@@ -569,7 +585,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
             open={openId === card.id}
             onToggle={() => setOpenId((id) => (id === card.id ? null : card.id))}
             onClose={() => setOpenId(null)}
-            onChange={(state) => change(card.id, card.name, state)}
+            onChange={(state) => change(card.id, cardName(card), state)}
             pick={pending !== null ? { checked: picks.includes(card.id), onToggle: () => togglePick(card.id) } : undefined}
             locked={locked}
             divider={divider(i)}
@@ -579,7 +595,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         ))}
         {shown.length === 0 && (
           <li className="p-4 text-center font-condensed text-sm uppercase tracking-[0.08em] text-ink-muted">
-            {copy.cards.noMatches}
+            {t('cards.noMatches')}
           </li>
         )}
       </ul>
@@ -588,7 +604,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
           the slimmest bar of the tabs, the hand its third, greyed out while there is none. */}
       {screenSwipe && (
         <TabBar
-          tabs={[...PILES, { ...HAND_TAB, disabled: hand.length === 0 }]}
+          tabs={[...piles, { ...handTab, disabled: hand.length === 0 }]}
           active={current}
           onSelect={showScreen}
           idPrefix={PILE_ID}
@@ -601,7 +617,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
       {screens && !screenSwipe && (
         <div className="flex gap-2">
           <TabBar
-            tabs={PILES}
+            tabs={piles}
             active={showHand ? null : pile}
             onSelect={showScreen}
             idPrefix={PILE_ID}
@@ -618,7 +634,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         </div>
       )}
 
-      {asking && <PlayerPicker cardName={asking.name} onPick={playedBy} onCancel={() => setAsking(null)} />}
+      {asking && <PlayerPicker cardName={cardNameById(asking.id)} onPick={playedBy} onCancel={() => setAsking(null)} />}
     </div>
   )
 }
@@ -634,10 +650,11 @@ function HandButton({
   disabled: boolean
   className: string
 }) {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
-      aria-label={copy.cards.showHand}
+      aria-label={t('cards.showHand')}
       aria-pressed={shown}
       onClick={onClick}
       disabled={disabled}
@@ -660,13 +677,14 @@ function ChipGroup({ label, children }: { label: string; children: ReactNode }) 
 }
 
 function ClearFilters({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
       onClick={onClick}
       className="ml-auto px-1 font-stencil text-sm leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted underline"
     >
-      {copy.cards.clearFilters}
+      {t('cards.clearFilters')}
     </button>
   )
 }

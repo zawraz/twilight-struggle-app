@@ -1,4 +1,4 @@
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import type { Player } from '../lib/players'
 import { rest, TAP_LOCK_MS, useCooldown } from '../lib/useCooldown'
 import { TONE } from './tone'
@@ -27,12 +27,14 @@ export function OpsCounter({ player, count, onIncrement, onDecrement, locked = f
     lockPlus()
   }
 
+  const { t } = useTranslation()
+  const side = t(`sides.${player.id}`)
   const tone = TONE[player.id]
 
   return (
     <div className="flex flex-col items-center justify-center gap-1">
       <span className={`font-stencil text-base leading-none font-extrabold uppercase tracking-[0.04em] ${tone.text}`}>
-        {player.label}
+        {side}
       </span>
       {/* As wide as a roll section's wheel and button (gap included), so the buttons line up with theirs.
           Once the game has ended the count is final: the buttons go, and it stands alone in the middle. */}
@@ -45,7 +47,7 @@ export function OpsCounter({ player, count, onIncrement, onDecrement, locked = f
           <div className="relative">
             <button
               type="button"
-              aria-label={copy.fourOps.remove(player.label)}
+              aria-label={t('fourOps.remove', { side })}
               disabled={count === 0 || minusLocked}
               onClick={handleMinus}
               // Taken down to zero, it stays disabled: no easing back.
@@ -59,7 +61,7 @@ export function OpsCounter({ player, count, onIncrement, onDecrement, locked = f
           </div>
         )}
         <output
-          aria-label={copy.fourOps.count(player.label)}
+          aria-label={t('fourOps.count', { side })}
           className="min-w-[2ch] text-center font-stencil text-4xl font-extrabold tabular-nums text-ink"
         >
           {count}
@@ -68,7 +70,7 @@ export function OpsCounter({ player, count, onIncrement, onDecrement, locked = f
           <div className="relative">
             <button
               type="button"
-              aria-label={copy.fourOps.add(player.label)}
+              aria-label={t('fourOps.add', { side })}
               disabled={plusLocked}
               onClick={handlePlus}
               style={rest(plusLocked).style}

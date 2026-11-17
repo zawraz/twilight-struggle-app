@@ -1,6 +1,7 @@
 import { ChevronRight, Crosshair, Dices, Layers, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { describeLast, eventDetail, formatRoll, nameOf, sideOf } from '../lib/describeMove'
 import { TAP_LOCK_MS } from '../lib/useCooldown'
 import type { GameState } from '../lib/game'
@@ -14,15 +15,16 @@ import { TONE } from './tone'
 const muted = (text: string) => <span className="text-ink-muted"> · {text}</span>
 const side = (player: PlayerId) => <span className={TONE[player].text}> · {sideOf(player)}</span>
 
-/** The icon and the words the strip shows for a last action. */
+/** The icon and the words the strip shows for a last action, in the app's language. */
 function shown(last: Move): { icon: ReactNode; text: ReactNode } {
+  const t = i18n.t.bind(i18n)
   switch (last.type) {
     case 'turn':
       return {
         icon: <ChevronRight className="size-4 text-ink-muted" />,
         text: (
           <>
-            {copy.cards.nextTurn}
+            {t('cards.nextTurn')}
             <span className="font-mono"> {last.turn}</span>
           </>
         ),
@@ -32,7 +34,7 @@ function shown(last: Move): { icon: ReactNode; text: ReactNode } {
         icon: last.track === 'dice' ? <Dices className="size-4 text-ink-muted" /> : <Crosshair className="size-4 text-ink-muted" />,
         text: (
           <>
-            {copy[last.track].wheel}
+            {t(`${last.track}.wheel`)}
             {side(last.player)}
             <span className="font-mono"> {formatRoll(last)}</span>
           </>
@@ -43,7 +45,7 @@ function shown(last: Move): { icon: ReactNode; text: ReactNode } {
         icon: <Layers className="size-4 text-ink-muted" />,
         text: (
           <>
-            {copy.fourOps.title}
+            {t('fourOps.title')}
             {side(last.player)}
             <span className="font-mono"> {formatSigned(last.by)}</span>
           </>
@@ -99,6 +101,8 @@ interface LastActionBarProps {
  * flashes in; one taken back (or a turn gone back) only shows the move before it.
  */
 export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarProps) {
+  // Re-renders on a language change, so the moves read in the new one.
+  const { t } = useTranslation()
   const last = moves.at(-1) ?? null
   const view = last && shown(last)
   // Only three moves are kept, so a repeat of the same move can leave them looking alike: the
@@ -126,7 +130,7 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
     // Keyed by the flash count, so each new move mounts the bar afresh and its flash runs again.
     <section
       key={flashes}
-      aria-label={copy.cards.lastAction}
+      aria-label={t('cards.lastAction')}
       data-flash={flashes > 0}
       // As long as the tapped button rests: the flash fades out just as it comes back.
       style={{ animationDuration: `${TAP_LOCK_MS}ms` }}
@@ -141,12 +145,12 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
             aria-hidden="true"
             className={`size-3 transition-transform ${expanded ? 'rotate-90' : ''}`}
           />
-          {copy.cards.lastAction}:
+          {t('cards.lastAction')}:
         </button>
       </h2>
       <p
         role="status"
-        aria-label={last ? describeLast(last) : copy.cards.noLastAction}
+        aria-label={last ? describeLast(last) : t('cards.noLastAction')}
         className="col-start-2 flex h-6 min-w-0 cursor-pointer items-center gap-1.5"
       >
         {view ? (
@@ -160,7 +164,7 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
           </>
         ) : (
           <span aria-hidden="true" className="text-sm text-ink-muted">
-            {copy.cards.noLastAction}
+            {t('cards.noLastAction')}
           </span>
         )}
       </p>
@@ -171,17 +175,17 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
             e.stopPropagation() // undoing doesn't open or close the list
             onUndo()
           }}
-          aria-label={copy.cards.undoLast(describeLast(last))}
+          aria-label={t('cards.undoLast', { what: describeLast(last) })}
           className="col-start-3 flex h-5 items-center gap-1 rounded-counter border border-gold px-1.5 font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-gold-text"
         >
           <Undo2 className="size-3" aria-hidden="true" />
-          {copy.undo}
+          {t('undo')}
         </button>
       )}
       </div>
       {expanded && earlier.length > 0 && (
         <ol
-          aria-label={copy.cards.earlierMoves}
+          aria-label={t('cards.earlierMoves')}
           onClick={() => setExpanded(false)}
           className="col-span-2 col-start-2 flex min-w-0 cursor-pointer flex-col"
         >

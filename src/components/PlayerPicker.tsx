@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import { PLAYERS, type PlayerId } from '../lib/players'
 import { TONE } from './tone'
 
@@ -13,6 +13,7 @@ interface PlayerPickerProps {
 
 /** Asks which side played a 4 Ops card, so the Dziennik count can follow. */
 export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) {
+  const { t } = useTranslation()
   const titleId = useId()
   const first = useRef<HTMLButtonElement>(null)
 
@@ -42,7 +43,7 @@ export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) 
       >
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="font-condensed text-sm font-semibold uppercase tracking-[0.08em] text-gold-text">
-            {copy.fourOps.whoPlayed}
+            {t('fourOps.whoPlayed')}
           </h2>
           <p className="truncate text-sm">{cardName}</p>
         </div>
@@ -55,7 +56,7 @@ export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) 
               onClick={() => onPick(player.id)}
               className={`h-12 rounded-counter font-condensed text-sm font-semibold uppercase tracking-[0.08em] ${TONE[player.id].fill}`}
             >
-              {player.label}
+              {t(`sides.${player.id}`)}
             </button>
           ))}
         </div>
@@ -64,7 +65,7 @@ export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) 
           onClick={onCancel}
           className="h-9 rounded-counter border-2 border-line-strong font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted"
         >
-          {copy.cancel}
+          {t('cancel')}
         </button>
       </div>
     </div>

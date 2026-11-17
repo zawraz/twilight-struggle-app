@@ -1,6 +1,8 @@
 import { ChevronUp } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { copy } from '../copy'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
+import { formatSigned } from '../lib/stats'
 
 /** The net bonuses the sheet has a tab for, lowest first. */
 const BONUSES = [-4, -3, -2, -1, 0, 1, 2, 3, 4] as const
@@ -34,10 +36,10 @@ const PRESSURE_ODDS = BONUSES.map((bonus) => {
   })
 })
 
-/** "58 %": a whole percent, spaced as Polish writes it; "-" for odds that round to nothing. */
-function percent(chance: number) {
+/** A whole percent, written as the language writes it; "-" for odds that round to nothing. */
+function percent(chance: number, t: TFunction) {
   const whole = Math.round(chance * 100)
-  return whole === 0 ? '-' : `${whole} %`
+  return whole === 0 ? '-' : t('pressure.percent', { value: whole })
 }
 
 /** A row of the odds, marker and numbers alike: one height, so the two sides line up. */
@@ -48,6 +50,7 @@ const CLOSE_DRAG = 80
 
 /** The footer's Wywieranie presji button and the odds it slides up: a tab per net bonus, swiped between. */
 export function PressureSheet() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   // Still on screen: open, or sliding away (it leaves the page once it has).
   const [mounted, setMounted] = useState(false)
@@ -162,7 +165,7 @@ export function PressureSheet() {
         className="flex h-12.5 w-full items-center justify-center gap-2 rounded-counter border-2 border-line bg-surface-sunken font-stencil text-lg leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted"
       >
         <ChevronUp className="size-5" aria-hidden="true" />
-        {copy.pressure.title}
+        {t('pressure.title')}
       </button>
 
       {mounted && (
@@ -194,11 +197,11 @@ export function PressureSheet() {
             >
               <div aria-hidden="true" className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-line-strong" />
               <h2 id={titleId} className="text-center font-stencil text-lg leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted">
-                {copy.pressure.title}
+                {t('pressure.title')}
               </h2>
             </div>
 
-            <div role="tablist" aria-label={copy.pressure.bonusLabel} className="flex">
+            <div role="tablist" aria-label={t('pressure.bonusLabel')} className="flex">
               {BONUSES.map((bonus, index) => {
                 const selected = index === active
                 return (
@@ -211,7 +214,7 @@ export function PressureSheet() {
                     role="tab"
                     id={`${idPrefix}-tab-${index}`}
                     aria-controls={`${idPrefix}-panel-${index}`}
-                    aria-label={copy.pressure.bonus(bonus)}
+                    aria-label={t('pressure.bonus', { bonus: formatSigned(bonus) })}
                     aria-selected={selected}
                     tabIndex={selected ? 0 : -1}
                     onClick={() => select(index)}
@@ -220,7 +223,7 @@ export function PressureSheet() {
                       selected ? 'border-gold bg-surface-sunken text-gold-text outline-2 -outline-offset-2 outline-gold' : 'border-line bg-surface-sunken text-ink-muted'
                     } ${index > 0 && index - 1 === active ? 'border-l-transparent' : ''}`}
                   >
-                    {copy.pressure.signed(bonus)}
+                    {formatSigned(bonus)}
                   </button>
                 )
               })}
@@ -234,7 +237,7 @@ export function PressureSheet() {
                 <div className="grid grid-cols-4">
                   {PRESSURE_ODDS[0].map((_, ops) => (
                     <span key={ops} className="py-1 text-right">
-                      {copy.pressure.ops(ops + 1)}
+                      {t('pressure.ops', { count: ops + 1 })}
                     </span>
                   ))}
                 </div>
@@ -262,10 +265,10 @@ export function PressureSheet() {
                   >
                     <div role="table" aria-labelledby={`${idPrefix}-tab-${index}`}>
                       <div role="row" className="sr-only">
-                        <span role="columnheader">{copy.pressure.successes}</span>
+                        <span role="columnheader">{t('pressure.successes')}</span>
                         {byOps.map((_, ops) => (
                           <span key={ops} role="columnheader">
-                            {copy.pressure.ops(ops + 1)}
+                            {t('pressure.ops', { count: ops + 1 })}
                           </span>
                         ))}
                       </div>
@@ -276,7 +279,7 @@ export function PressureSheet() {
                           </span>
                           {byOps.map((odds, ops) => (
                             <span key={ops} role="cell" className="text-right text-ink">
-                              {percent(odds[row])}
+                              {percent(odds[row], t)}
                             </span>
                           ))}
                         </div>

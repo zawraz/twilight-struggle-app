@@ -1,35 +1,8 @@
-// Every word the app shows or announces, in Polish.
+// Every word the app shows or announces, in Polish: the terms of the Polish edition ("Zimna Wojna").
+// Plural keys follow Intl.PluralRules for Polish: _one (1), _few (2–4, 22–24…), _many (0, 5–21…), _other (fractions).
+// A count nested in a longer text goes through $t(count.cards, …), so it inflects with its number.
 
-/** "1 rzut", "2 rzuty", "5 rzutów", "22 rzuty", "12 rzutów". */
-export function rolls(n: number): string {
-  const lastDigit = n % 10
-  const lastTwo = n % 100
-  if (n === 1) return '1 rzut'
-  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} rzuty`
-  return `${n} rzutów`
-}
-
-/** "1 karta", "2 karty", "5 kart", "22 karty", "12 kart". */
-export function cards(n: number): string {
-  const lastDigit = n % 10
-  const lastTwo = n % 100
-  if (n === 1) return '1 karta'
-  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} karty`
-  return `${n} kart`
-}
-
-/** Text for one roll-tracking section; each function takes the side's label (ZSRR, USA). */
-export interface TrackerCopy {
-  title: string
-  /** The one wheel both players submit from. */
-  wheel: string
-  submit: (side: string) => string
-  log: (side: string) => string
-  result: string
-  resultFor: (side: string) => string
-}
-
-export const copy = {
+export const pl = {
   appTitle: 'Zimna Wojna',
   end: 'Zakończ grę',
   newGame: 'Nowa gra',
@@ -39,50 +12,82 @@ export const copy = {
   sides: { ussr: 'ZSRR', us: 'USA' },
   tabs: { log: 'Dziennik', cards: 'Karty' },
 
+  count: {
+    cards_one: '{{count}} karta',
+    cards_few: '{{count}} karty',
+    cards_many: '{{count}} kart',
+    cards_other: '{{count}} karty',
+    rolls_one: '{{count}} rzut',
+    rolls_few: '{{count}} rzuty',
+    rolls_many: '{{count}} rzutów',
+    rolls_other: '{{count}} rzutu',
+  },
+
+  /** The language chips in the filter panel: each named in its own language. */
+  language: {
+    label: 'Język',
+    pl: 'Polski',
+    en: 'English',
+    plShort: 'PL',
+    enShort: 'EN',
+  },
+
   cards: {
     turn: 'Tura',
-    turnOf: (n: number) => `Tura ${n} z 10`,
+    turnOf: 'Tura {{turn}} z 10',
     nextTurn: 'Następna tura',
     /** The next-turn button for a while after a new turn: a tap takes it back. */
-    reshuffled: (n: number) => `Przetasowano: wraca ${cards(n)}`,
+    reshuffled: 'Przetasowano: wraca $t(count.cards, {"count": {{count}} })',
     deckRanOut: 'Talia wyczerpana, nie ma czego przetasować',
     deck: 'Talia',
-    deckCount: (n: number) => `Talia: ${cards(n)}`,
+    deckCount: 'Talia: $t(count.cards, {"count": {{count}} })',
     inHand: 'Na ręce',
     /** A card this player marked as held, with a long press; seen on this device only. */
     myHand: 'Na mojej ręce',
     /** A card this player marked as held by the other player, with a shorter hold; seen on this device only. */
     theirHand: 'Na ręce przeciwnika',
+    /** Keyed by card number, quoted so the key types read them as text. */
     pickTitle: {
-      43: 'Negocjacje SALT: karta do ręki',
-      77: '„Nie pytajcie…”: odrzucone karty',
-      108: 'Teheran: odrzucone karty',
-      26: 'Utworzenie CIA: karty na ręce przeciwnika',
-      62: 'Samotny Strzelec: karty na ręce przeciwnika',
-      98: 'Aldrich Ames: karty na ręce przeciwnika',
+      '43': 'Negocjacje SALT: karta do ręki',
+      '77': '„Nie pytajcie…”: odrzucone karty',
+      '108': 'Teheran: odrzucone karty',
+      '26': 'Utworzenie CIA: karty na ręce przeciwnika',
+      '62': 'Samotny Strzelec: karty na ręce przeciwnika',
+      '98': 'Aldrich Ames: karty na ręce przeciwnika',
     },
-    picked: (n: number, max: number) => `${n} / ${max}`,
+    picked: '{{count}} / {{max}}',
     ok: 'OK',
-    pick: (name: string) => `Wybierz: ${name}`,
-    drewWithout: (n: number) => `Odrzucono ${cards(n)}, dobrano bez tasowania`,
-    drewReshuffled: (n: number, back: number) => `Odrzucono ${cards(n)}, przetasowano: wraca ${cards(back)}`,
-    tehran: (n: number, back: number) =>
-      back > 0 ? `Przetasowano: wraca ${cards(back)}. Teheran: odrzucono ${cards(n)}` : `Teheran: odrzucono ${cards(n)}`,
-    toHand: (name: string) => `Do ręki: ${name}`,
+    pick: 'Wybierz: {{name}}',
+    drewWithout: 'Odrzucono $t(count.cards, {"count": {{count}} }), dobrano bez tasowania',
+    drewReshuffled:
+      'Odrzucono $t(count.cards, {"count": {{count}} }), przetasowano: wraca $t(count.cards, {"count": {{back}} })',
+    tehran: 'Teheran: odrzucono $t(count.cards, {"count": {{count}} })',
+    tehranReshuffled:
+      'Przetasowano: wraca $t(count.cards, {"count": {{back}} }). Teheran: odrzucono $t(count.cards, {"count": {{count}} })',
+    toHand: 'Do ręki: {{name}}',
     nothingTaken: 'Negocjacje SALT: bez karty',
-    seenInHand: (n: number) => `Na ręce przeciwnika: ${cards(n)}`,
+    seenInHand: 'Na ręce przeciwnika: $t(count.cards, {"count": {{count}} })',
     states: { available: 'Dostępne', in_play: 'W grze', discarded: 'Odrzucone', removed: 'Usunięte' },
     withShuttle: 'z kartą w grze',
     state: { available: 'dostępna', in_play: 'w grze', discarded: 'odrzucona', removed: 'usunięta' },
     counts: 'Stan kart',
-    countFor: (state: string, ussr: number, us: number, neutral: number) =>
-      `${state}: ZSRR ${ussr}, USA ${us}, neutralne ${neutral}`,
-    withInPlay: (count: string) => `${count}; w grze: Dyplomacja Wahadłowa`,
+    countFor: '{{state}}: ZSRR {{ussr}}, USA {{us}}, neutralne {{neutral}}',
+    withInPlay: '{{count}}; w grze: Dyplomacja Wahadłowa',
     sides: { ussr: 'ZSRR', us: 'USA', neutral: 'N' },
     phases: { early: 'Początek', mid: 'Apogeum', late: 'Schyłek' },
     filters: 'Filtry',
     showHand: 'Pokaż karty na ręce',
-    filterGroups: { player: 'Strona', phase: 'Faza', state: 'Stan', order: 'Układ', screen: 'Ekran', swipe: 'Gest', look: 'Karty', hold: 'Ręka', sound: 'Dźwięk' },
+    filterGroups: {
+      player: 'Strona',
+      phase: 'Faza',
+      state: 'Stan',
+      order: 'Układ',
+      screen: 'Ekran',
+      swipe: 'Gest',
+      look: 'Karty',
+      hold: 'Ręka',
+      sound: 'Dźwięk',
+    },
     clearFilters: 'Wyczyść',
     playedLast: 'Zagrane na dół',
     /** The order chip's visible label: its arrow says which way. */
@@ -114,22 +119,24 @@ export const copy = {
     handScreen: 'Karty na ręce',
     list: 'Karty',
     noMatches: 'Brak kart',
+    /** A scoring card's ops column. */
     scoring: '–',
-    ops: (value: number) => (value === 0 ? 'karta punktacji' : `${value} PO`),
+    scoringCard: 'karta punktacji',
+    ops: '{{count}} PO',
     important: 'Ważna',
     permanent: 'Usuwana po zagraniu zdarzenia',
-    discard: (name: string) => `Odrzuć: ${name}`,
-    remove: (name: string) => `Usuń: ${name}`,
-    putInPlay: (name: string) => `Zagraj zdarzenie, zostaje w grze: ${name}`,
-    restore: (name: string) => `Przywróć: ${name}`,
+    discard: 'Odrzuć: {{name}}',
+    remove: 'Usuń: {{name}}',
+    putInPlay: 'Zagraj zdarzenie, zostaje w grze: {{name}}',
+    restore: 'Przywróć: {{name}}',
     restoreLabel: 'Przywróć',
-    changed: (name: string, state: string) => `${name}: ${state}`,
+    changed: '{{name}}: {{state}}',
     /** The header strip with the last card played, from either phone. */
     lastAction: 'Ostatni ruch',
     noLastAction: 'Brak',
     /** The moves before the last one, shown when the strip is tapped open. */
     earlierMoves: 'Wcześniejsze ruchy',
-    undoLast: (what: string) => `Cofnij: ${what}`,
+    undoLast: 'Cofnij: {{what}}',
   },
 
   /** New Game's question: a game on this phone alone, or the one both phones share. */
@@ -158,11 +165,12 @@ export const copy = {
     checking: 'Sprawdzanie gry online…',
     none: 'Nie ma gry online. Zacznij ją przez Nowa gra → Online.',
     /** An ended online game can't be joined: there is nothing left to play. */
-    ended: (turn: number) => `Gra online zakończona (tura ${turn}). Nową zaczniesz przez Nowa gra → Online.`,
+    ended: 'Gra online zakończona (tura {{turn}}). Nową zaczniesz przez Nowa gra → Online.',
     unreachable: 'Brak połączenia z serwerem',
-    found: (turn: number, ago: string) => `Gra online: tura ${turn}, ostatnia zmiana ${ago}`,
-    ago: (minutes: number) =>
-      minutes < 1 ? 'przed chwilą' : minutes < 60 ? `${minutes} min temu` : `${Math.floor(minutes / 60)} godz. temu`,
+    found: 'Gra online: tura {{turn}}, ostatnia zmiana {{ago}}',
+    agoNow: 'przed chwilą',
+    agoMinutes: '{{count}} min temu',
+    agoHours: '{{count}} godz. temu',
     join: 'Dołącz',
     joinWarning: 'Gra na tym telefonie zostanie zastąpiona i nie da się jej odzyskać.',
     joined: 'Dołączono do gry online',
@@ -170,42 +178,47 @@ export const copy = {
 
   fourOps: {
     title: 'Karty 4 PO',
-    add: (side: string) => `Dodaj kartę 4 PO: ${side}`,
-    remove: (side: string) => `Odejmij kartę 4 PO: ${side}`,
-    count: (side: string) => `Zagrane karty 4 PO: ${side}`,
+    add: 'Dodaj kartę 4 PO: {{side}}',
+    remove: 'Odejmij kartę 4 PO: {{side}}',
+    count: 'Zagrane karty 4 PO: {{side}}',
     whoPlayed: 'Kto zagrał kartę 4 PO?',
-    playedBy: (text: string, side: string) => `${text} (${side})`,
+    playedBy: '{{text}} ({{side}})',
   },
 
+  /** A roll-tracking section; each label that names a side takes it as {{side}}. */
   success: {
     title: 'Rzuty na sukces',
+    /** The one wheel both players submit from. */
     wheel: 'Rzut na sukces',
-    submit: (side) => `Potwierdź rzut na sukces: ${side}`,
-    log: (side) => `Ostatnie rzuty na sukces: ${side}`,
+    submit: 'Potwierdź rzut na sukces: {{side}}',
+    log: 'Ostatnie rzuty na sukces: {{side}}',
     result: 'Suma',
-    resultFor: (side) => `Suma: ${side}`,
-  } satisfies TrackerCopy,
+    resultFor: 'Suma: {{side}}',
+  },
 
   dice: {
     title: 'Zwykłe rzuty',
     wheel: 'Rzut kością',
-    submit: (side) => `Potwierdź rzut kością: ${side}`,
-    log: (side) => `Ostatnie rzuty kością: ${side}`,
+    submit: 'Potwierdź rzut kością: {{side}}',
+    log: 'Ostatnie rzuty kością: {{side}}',
     result: 'Średnia',
-    resultFor: (side) => `Średnia: ${side}`,
-  } satisfies TrackerCopy,
+    resultFor: 'Średnia: {{side}}',
+  },
 
+  /** Realignment odds: the footer bar and the sheet it slides up. */
   pressure: {
     title: 'Wywieranie presji',
-    /** "+2", "0", "−3": a net bonus with its sign. */
-    signed: (bonus: number) => (bonus > 0 ? `+${bonus}` : bonus < 0 ? `−${-bonus}` : '0'),
-    bonus: (bonus: number) => `Modyfikator: ${bonus > 0 ? `+${bonus}` : bonus < 0 ? `−${-bonus}` : '0'}`,
+    bonus: 'Modyfikator: {{bonus}}',
     bonusLabel: 'Modyfikator',
-    ops: (ops: number) => `${ops} PO`,
+    ops: '{{count}} PO',
     successes: 'Sukcesy',
+    /** "58 %": a whole percent, spaced as Polish writes it. */
+    percent: '{{value}} %',
   },
 
   lastRolls: 'Ostatnie 3 rzuty:',
   noRolls: 'Brak rzutów',
-  added: (value: string) => `Dodano ${value}`,
+  added: 'Dodano {{value}}',
 }
+
+export type Messages = typeof pl

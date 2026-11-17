@@ -1,5 +1,5 @@
 import { Undo2 } from 'lucide-react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import { TOAST_MS, type Toast } from '../lib/useToast'
 
 interface ToastBarProps {
@@ -9,6 +9,7 @@ interface ToastBarProps {
 
 /** The latest action, laid over the header for a moment. Place it inside a `relative` header. */
 export function ToastBar({ toast, onDismiss }: ToastBarProps) {
+  const { t } = useTranslation()
   // The live region stays mounted so screen readers hear each new toast; it lets taps through when empty.
   // It reaches past the app's padding to the screen's top and side edges, down to the header's bottom.
   return (
@@ -34,7 +35,7 @@ export function ToastBar({ toast, onDismiss }: ToastBarProps) {
               className="flex h-8 shrink-0 items-center gap-1.5 rounded-counter border-2 border-gold px-2 font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-gold-text"
             >
               <Undo2 className="size-4" aria-hidden="true" />
-              {copy.undo}
+              {t('undo')}
             </button>
           )}
           <span

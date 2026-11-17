@@ -7,6 +7,8 @@ A single-screen PWA to keep beside a game of Twilight Struggle (Deluxe Edition).
 - **Dice EV**: pick 1–6 and add; each side's average stays hidden until **End**.
 - **End / New Game** (header): End asks for a second tap, then reveals the results and locks the trackers; New Game asks **Offline** or **Online**.
 
+**Language**: Polish or English, chosen in the Cards tab's filter panel (before any choice, the phone's language). English uses the GMT card names and the game's terms (Ops, Early/Mid/Late War, realignment); Polish those of the Polish edition. Texts live in `src/i18n` (i18next).
+
 Progress is saved in `localStorage` on every change and restored on launch, until New Game.
 
 ## Sync

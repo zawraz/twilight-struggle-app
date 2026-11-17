@@ -1,8 +1,8 @@
 import { Check, Hand, Pin, Play, RotateCcw, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { copy } from '../copy'
+import { useTranslation } from 'react-i18next'
 import { staysInPlay, type CardState } from '../lib/cardGame'
-import type { Card } from '../lib/cards'
+import { cardName, type Card } from '../lib/cards'
 import type { Whose } from '../lib/useMyHand'
 import { SIDE_NAME_TEXT, SIDE_TEXT } from './tone'
 
@@ -95,6 +95,8 @@ export function CardRow({
   swipe = true,
   dim = true,
 }: CardRowProps) {
+  const { t } = useTranslation()
+  const name = cardName(card)
   const [dx, setDx] = useState(0)
   const gesture = useRef<Gesture | null>(null)
   const longPress = useRef<number[]>([])
@@ -256,7 +258,7 @@ export function CardRow({
         <button
           type="button"
           {...(pick
-            ? { role: 'checkbox', 'aria-checked': pick.checked, 'aria-label': copy.cards.pick(card.name) }
+            ? { role: 'checkbox', 'aria-checked': pick.checked, 'aria-label': t('cards.pick', { name }) }
             : { 'aria-expanded': open })}
           onClick={onClick}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-left"
@@ -274,44 +276,44 @@ export function CardRow({
             </span>
           )}
           <span className={`flex min-w-0 flex-1 items-center gap-1 ${faded}`}>
-            <span className={`min-w-0 truncate text-[15px] ${SIDE_NAME_TEXT[card.player]}`}>{card.name}</span>
+            <span className={`min-w-0 truncate text-[15px] ${SIDE_NAME_TEXT[card.player]}`}>{name}</span>
             {card.isPermanent && (
-              <span className="shrink-0 font-mono text-[15px] text-ink-muted" title={copy.cards.permanent}>
-                *<span className="sr-only">{copy.cards.permanent}</span>
+              <span className="shrink-0 font-mono text-[15px] text-ink-muted" title={t('cards.permanent')}>
+                *<span className="sr-only">{t('cards.permanent')}</span>
               </span>
             )}
             {/* Pushed right, so the warnings line up in a column beside the side label. */}
             {card.important && (
-              <TriangleAlert className="ml-auto size-4 shrink-0 text-gold-text" aria-label={copy.cards.important} role="img" />
+              <TriangleAlert className="ml-auto size-4 shrink-0 text-gold-text" aria-label={t('cards.important')} role="img" />
             )}
           </span>
           {/* While the row is open, its action buttons take the side and ops' place. */}
           {!open && (
             <span className={`flex shrink-0 items-baseline gap-2 ${faded}`}>
               <span className={`w-9 text-right font-condensed text-[13px] font-semibold uppercase tracking-[0.06em] ${SIDE_TEXT[card.player]}`}>
-                {copy.cards.sides[card.player]}
+                {t(`cards.sides.${card.player}`)}
               </span>
-              <span className="w-3 text-right font-mono text-[15px] tabular-nums" aria-label={copy.cards.ops(card.value)}>
-                {card.value === 0 ? copy.cards.scoring : card.value}
+              <span className="w-3 text-right font-mono text-[15px] tabular-nums" aria-label={card.value === 0 ? t('cards.scoringCard') : t('cards.ops', { count: card.value })}>
+                {card.value === 0 ? t('cards.scoring') : card.value}
               </span>
             </span>
           )}
-          <span className="sr-only">, {copy.cards.state[state]}</span>
+          <span className="sr-only">, {t(`cards.state.${state}`)}</span>
         </button>
         {open && (
           <span className="flex shrink-0 items-center gap-1 pr-1">
             {live ? (
               <>
-                <ActionButton label={copy.cards.discard(card.name)} onClick={() => onChange('discarded')} className="border-gold bg-gold text-on-gold">
+                <ActionButton label={t('cards.discard', { name })} onClick={() => onChange('discarded')} className="border-gold bg-gold text-on-gold">
                   <Play className="size-5" aria-hidden="true" />
                 </ActionButton>
                 {canPutInPlay && (
-                  <ActionButton label={copy.cards.putInPlay(card.name)} onClick={() => onChange('in_play')} className="border-go text-go">
+                  <ActionButton label={t('cards.putInPlay', { name })} onClick={() => onChange('in_play')} className="border-go text-go">
                     <Pin className="size-5" aria-hidden="true" />
                   </ActionButton>
                 )}
                 {state === 'available' && card.isPermanent && (
-                  <ActionButton label={copy.cards.remove(card.name)} onClick={() => onChange('removed')} className="border-danger text-danger">
+                  <ActionButton label={t('cards.remove', { name })} onClick={() => onChange('removed')} className="border-danger text-danger">
                     <X className="size-5" strokeWidth={3} aria-hidden="true" />
                   </ActionButton>
                 )}
@@ -319,12 +321,12 @@ export function CardRow({
             ) : (
               <button
                 type="button"
-                aria-label={copy.cards.restore(card.name)}
+                aria-label={t('cards.restore', { name })}
                 onClick={() => onChange('available')}
                 className="flex h-9 items-center gap-1.5 rounded-counter border-2 border-go px-2 font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-go"
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
-                {copy.cards.restoreLabel}
+                {t('cards.restoreLabel')}
               </button>
             )}
           </span>
@@ -372,18 +374,20 @@ function HandMark({
   theirs: boolean
   inHand: boolean
 }) {
+  const { t } = useTranslation()
   if (marking === 'clear') return <HandIcon whose={mine ? 'mine' : 'theirs'} className="opacity-40" />
   if (marking) return <HandIcon whose={marking} />
   if (mine) return <HandIcon whose="mine" />
   if (theirs) return <HandIcon whose="theirs" />
-  return inHand ? <Hand className="size-4 text-gold-text" aria-label={copy.cards.inHand} role="img" /> : null
+  return inHand ? <Hand className="size-4 text-gold-text" aria-label={t('cards.inHand')} role="img" /> : null
 }
 
 function HandIcon({ whose, className = '' }: { whose: Whose; className?: string }) {
+  const { t } = useTranslation()
   return whose === 'mine' ? (
-    <Hand className={`size-4 text-ink-muted ${className}`} aria-label={copy.cards.myHand} role="img" />
+    <Hand className={`size-4 text-ink-muted ${className}`} aria-label={t('cards.myHand')} role="img" />
   ) : (
-    <Hand className={`size-4 text-gold-text ${className}`} aria-label={copy.cards.theirHand} role="img" />
+    <Hand className={`size-4 text-gold-text ${className}`} aria-label={t('cards.theirHand')} role="img" />
   )
 }
 

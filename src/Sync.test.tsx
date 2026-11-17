@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { TAP_LOCK_MS } from './lib/useCooldown'
-import { copy } from './copy'
+import { t } from './test/t'
 import { CARDS_STORAGE_KEY } from './lib/cardGame'
 import { newRoom, roomReducer, type RoomState } from './lib/room'
 import type { OnlineGame } from './lib/syncServer'
@@ -41,20 +41,20 @@ function setup(fake: FakeServer) {
 const cardsTab = (user: User) => user.click(screen.getByRole('tab', { name: 'Karty' }))
 
 async function nextTurn(user: User) {
-  await user.click(screen.getByRole('button', { name: copy.cards.nextTurn }))
+  await user.click(screen.getByRole('button', { name: t('cards.nextTurn') }))
   act(() => vi.advanceTimersByTime(TAP_LOCK_MS))
 }
 
 async function endGame(user: User) {
-  await user.click(within(header()).getByRole('button', { name: copy.end }))
-  await user.click(within(header()).getByRole('button', { name: copy.end }))
+  await user.click(within(header()).getByRole('button', { name: t('end') }))
+  await user.click(within(header()).getByRole('button', { name: t('end') }))
 }
 
 /** Ends the game, presses New Game and picks a mode in the dialog. */
 async function chooseNewGame(user: User, label: string) {
   await endGame(user)
-  await user.click(within(header()).getByRole('button', { name: copy.newGame }))
-  await user.click(within(screen.getByRole('dialog', { name: copy.newGameDialog.title })).getByRole('button', { name: new RegExp(`^${label}`) }))
+  await user.click(within(header()).getByRole('button', { name: t('newGame') }))
+  await user.click(within(screen.getByRole('dialog', { name: t('newGameDialog.title') })).getByRole('button', { name: new RegExp(`^${label}`) }))
 }
 
 afterEach(() => {
@@ -65,13 +65,13 @@ describe('New Game: Offline or Online', () => {
   it('asks Offline or Online, and Cancel keeps the ended game', async () => {
     const user = setup(fakeServer())
     await endGame(user)
-    await user.click(within(header()).getByRole('button', { name: copy.newGame }))
-    const dialog = screen.getByRole('dialog', { name: copy.newGameDialog.title })
+    await user.click(within(header()).getByRole('button', { name: t('newGame') }))
+    const dialog = screen.getByRole('dialog', { name: t('newGameDialog.title') })
     expect(within(dialog).getByRole('button', { name: /^Offline/ })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: /^Online/ })).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: copy.newGameDialog.cancel }))
-    expect(screen.queryByRole('dialog', { name: copy.newGameDialog.title })).not.toBeInTheDocument()
-    expect(within(header()).getByRole('button', { name: copy.newGame })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: t('newGameDialog.cancel') }))
+    expect(screen.queryByRole('dialog', { name: t('newGameDialog.title') })).not.toBeInTheDocument()
+    expect(within(header()).getByRole('button', { name: t('newGame') })).toBeInTheDocument()
   })
 
   it('an offline new game never touches the server', async () => {
@@ -105,7 +105,7 @@ describe('New Game: Offline or Online', () => {
     // Ending is a change to the online game like any other; New Game → Offline is not.
     await endGame(user)
     const ended = fake.game
-    await user.click(within(header()).getByRole('button', { name: copy.newGame }))
+    await user.click(within(header()).getByRole('button', { name: t('newGame') }))
     await user.click(screen.getByRole('button', { name: /^Offline/ }))
     expect(fake.game).toBe(ended)
     expect(fake.game?.state.cards.turn).toBe(3)
@@ -136,8 +136,8 @@ describe('A synced phone', () => {
     await cardsTab(user)
     const ended = roomReducer(atTurn(3), { target: 'game', action: { type: 'end' } })
     act(() => fake.replace({ state: ended, updatedAt: Date.now() }))
-    expect(within(header()).getByRole('button', { name: copy.newGame })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: copy.tabs.log })).toHaveAttribute('aria-selected', 'true')
+    expect(within(header()).getByRole('button', { name: t('newGame') })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: t('tabs.log') })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('after a reload shows the last game at once, read-only until the server answers', async () => {
@@ -157,21 +157,21 @@ describe('A synced phone', () => {
 })
 
 describe('The people panel', () => {
-  const openPanel = (user: User) => user.click(within(header()).getByRole('button', { name: copy.sync.open }))
-  const panel = () => screen.getByRole('dialog', { name: copy.sync.title })
-  const closePanel = (user: User) => user.click(within(panel()).getByRole('button', { name: copy.sync.close }))
+  const openPanel = (user: User) => user.click(within(header()).getByRole('button', { name: t('sync.open') }))
+  const panel = () => screen.getByRole('dialog', { name: t('sync.title') })
+  const closePanel = (user: User) => user.click(within(panel()).getByRole('button', { name: t('sync.close') }))
 
   it('on an offline phone finds the online game and joins after two taps', async () => {
     const fake = fakeServer(online(3, Date.now() - 2 * 60_000))
     const user = setup(fake)
     await openPanel(user)
-    expect(within(panel()).getByText(copy.sync.found(3, '2 min temu'))).toBeInTheDocument()
-    expect(within(panel()).getByText(copy.sync.joinWarning)).toBeInTheDocument()
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    expect(within(panel()).getByText(t('sync.found', { turn: 3, ago: '2 min temu' }))).toBeInTheDocument()
+    expect(within(panel()).getByText(t('sync.joinWarning'))).toBeInTheDocument()
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).not.toBe('online')
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('online')
-    expect(screen.getByText(copy.sync.joined)).toBeInTheDocument()
+    expect(screen.getByText(t('sync.joined'))).toBeInTheDocument()
     await cardsTab(user)
     expect(turn()).toHaveAccessibleName('Tura 3 z 10')
   })
@@ -180,9 +180,9 @@ describe('The people panel', () => {
     const fake = fakeServer(online(3))
     const user = setup(fake)
     await openPanel(user)
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     act(() => fake.replace(online(4)))
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     await cardsTab(user)
     expect(turn()).toHaveAccessibleName('Tura 4 z 10')
   })
@@ -193,33 +193,33 @@ describe('The people panel', () => {
     const fake = fakeServer(ended)
     const user = setup(fake)
     await openPanel(user)
-    expect(within(panel()).getByText(copy.sync.ended(4))).toBeInTheDocument()
-    expect(within(panel()).queryByRole('button', { name: copy.sync.join })).not.toBeInTheDocument()
+    expect(within(panel()).getByText(t('sync.ended', { turn: 4 }))).toBeInTheDocument()
+    expect(within(panel()).queryByRole('button', { name: t('sync.join') })).not.toBeInTheDocument()
   })
 
   it('takes Join away if the online game ends between the two taps', async () => {
     const fake = fakeServer(online(3))
     const user = setup(fake)
     await openPanel(user)
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     act(() => fake.replace({ ...fake.game!, state: roomReducer(fake.game!.state, { target: 'game', action: { type: 'end' } }) }))
-    expect(within(panel()).queryByRole('button', { name: copy.sync.join })).not.toBeInTheDocument()
+    expect(within(panel()).queryByRole('button', { name: t('sync.join') })).not.toBeInTheDocument()
     expect(localStorage.getItem(SYNC_MODE_KEY)).not.toBe('online')
   })
 
   it('says when there is no online game', async () => {
     const user = setup(fakeServer(null))
     await openPanel(user)
-    expect(within(panel()).getByText(copy.sync.none)).toBeInTheDocument()
-    expect(within(panel()).queryByRole('button', { name: copy.sync.join })).not.toBeInTheDocument()
+    expect(within(panel()).getByText(t('sync.none'))).toBeInTheDocument()
+    expect(within(panel()).queryByRole('button', { name: t('sync.join') })).not.toBeInTheDocument()
   })
 
   it('gives up waiting for the server after CHECK_TIMEOUT_MS', async () => {
     const user = setup(fakeServer(online(2), { held: true }))
     await openPanel(user)
-    expect(within(panel()).getByText(copy.sync.checking)).toBeInTheDocument()
+    expect(within(panel()).getByText(t('sync.checking'))).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(CHECK_TIMEOUT_MS))
-    expect(within(panel()).getByText(copy.sync.unreachable)).toBeInTheDocument()
+    expect(within(panel()).getByText(t('sync.unreachable'))).toBeInTheDocument()
   })
 
   it('on an offline phone closes the connection when it closes', async () => {
@@ -240,10 +240,10 @@ describe('The people panel', () => {
     await nextTurn(user)
     expect(turn()).toHaveAccessibleName('Tura 4 z 10')
     await openPanel(user)
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.leave }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.leave') }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
     expect(fake.open).toBe(false)
-    expect(screen.getByText(copy.sync.left)).toBeInTheDocument()
+    expect(screen.getByText(t('sync.left'))).toBeInTheDocument()
     expect(turn()).toHaveAccessibleName('Tura 4 z 10')
     await nextTurn(user)
     expect(turn()).toHaveAccessibleName('Tura 5 z 10')
@@ -256,12 +256,12 @@ describe('The people panel', () => {
     const fake = fakeServer(online(3))
     const user = setup(fake)
     await openPanel(user)
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.leave }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.leave') }))
     act(() => fake.replace(online(5)))
     await openPanel(user)
-    expect(within(panel()).getByText(copy.sync.found(5, 'przed chwilą'))).toBeInTheDocument()
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.join }))
+    expect(within(panel()).getByText(t('sync.found', { turn: 5, ago: 'przed chwilą' }))).toBeInTheDocument()
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.join') }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('online')
     await cardsTab(user)
     expect(turn()).toHaveAccessibleName('Tura 5 z 10')
@@ -275,7 +275,7 @@ describe('The people panel', () => {
     act(() => fake.setConnected(false))
     expect(screen.getByTestId('sync-offline-mark')).toBeInTheDocument()
     await openPanel(user)
-    await user.click(within(panel()).getByRole('button', { name: copy.sync.leave }))
+    await user.click(within(panel()).getByRole('button', { name: t('sync.leave') }))
     expect(screen.queryByTestId('sync-offline-mark')).not.toBeInTheDocument()
   })
 })
