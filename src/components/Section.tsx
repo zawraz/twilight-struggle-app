@@ -10,6 +10,8 @@ interface SectionProps {
   bodyClassName?: string
   /** Centre the body in the whole card, not just under the title: a title-high gap balances it below. */
   balanced?: boolean
+  /** A small control beside the title, such as an info button. */
+  titleAction?: ReactNode
 }
 
 const TITLE = 'font-stencil text-lg leading-none font-extrabold uppercase tracking-[0.04em]'
@@ -21,6 +23,7 @@ export function Section({
   columnsClassName = 'grid-cols-2',
   bodyClassName = '',
   balanced = false,
+  titleAction,
 }: SectionProps) {
   const headingId = useId()
   return (
@@ -28,9 +31,18 @@ export function Section({
       aria-labelledby={headingId}
       className={`flex min-h-0 flex-col gap-2 rounded-card border border-line bg-surface-raised p-3 tiny:gap-1 tiny:p-2 ${className}`}
     >
-      <h2 id={headingId} className={`text-center text-ink-muted ${TITLE}`}>
-        {title}
-      </h2>
+      {titleAction ? (
+        <div className="flex items-center justify-center gap-1.5">
+          <h2 id={headingId} className={`text-center text-ink-muted ${TITLE}`}>
+            {title}
+          </h2>
+          {titleAction}
+        </div>
+      ) : (
+        <h2 id={headingId} className={`text-center text-ink-muted ${TITLE}`}>
+          {title}
+        </h2>
+      )}
       <div className={`grid min-h-0 flex-1 ${columnsClassName} gap-3 ${bodyClassName}`}>{children}</div>
       {balanced && <div aria-hidden="true" className={`h-[1lh] shrink-0 ${TITLE}`} />}
     </section>

@@ -257,6 +257,23 @@ describe('Success Rolls', () => {
   const log = (player: string) => screen.getByRole('list', { name: t('success.log', { side: player }) })
   const logged = (player: string) => within(log(player)).queryAllByRole('listitem').map((li) => li.textContent)
 
+  it('explains the scoring in a popup behind the info button', async () => {
+    const { user } = setup()
+    const opener = within(section(t('success.title'))).getByRole('button', { name: t('successInfo.open') })
+    await user.click(opener)
+    const dialog = screen.getByRole('dialog', { name: t('successInfo.title') })
+    expect(dialog).toHaveTextContent(t('successInfo.example'))
+    await user.click(within(dialog).getByRole('button', { name: t('close') }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(opener).toHaveFocus()
+  })
+
+  it('explains Regular rolls in a popup of their own', async () => {
+    const { user } = setup()
+    await user.click(within(section(t('dice.title'))).getByRole('button', { name: t('diceInfo.open') }))
+    expect(screen.getByRole('dialog', { name: t('diceInfo.title') })).toHaveTextContent(t('diceInfo.how'))
+  })
+
   it('offers only −5…+5 without 0', () => {
     setup()
     const options = within(screen.getByRole('listbox', { name: t('success.wheel') }))

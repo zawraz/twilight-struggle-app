@@ -9,6 +9,7 @@ export const pl = {
   confirmQuestion: 'Potwierdź?',
   undo: 'Cofnij',
   cancel: 'Anuluj',
+  close: 'Zamknij',
   sides: { ussr: 'ZSRR', us: 'USA' },
   tabs: { log: 'Dziennik', cards: 'Karty' },
 
@@ -196,6 +197,22 @@ export const pl = {
     log: 'Ostatnie rzuty na sukces: {{side}}',
     result: 'Suma',
     resultFor: 'Suma: {{side}}',
+  },
+
+  /** The popups behind the (i) by each roll section's title. */
+  successInfo: {
+    open: 'Jak działają rzuty na sukces?',
+    title: 'Rzuty na sukces',
+    how: 'Udany rzut: + liczba ścianek, które dałyby porażkę. Nieudany: − liczba ścianek, które dałyby sukces.',
+    example: 'Wyścig kosmiczny (1–4): sukces +2, porażka −4.',
+    why: 'Każdy rzut jest wart średnio 0. Suma na koniec gry pokazuje, kto miał więcej szczęścia: plus to fart, minus to pech.',
+  },
+
+  diceInfo: {
+    open: 'Do czego służą zwykłe rzuty?',
+    title: 'Zwykłe rzuty',
+    how: 'Zapisuj tu zwykłe rzuty kością, głównie przy zamachach stanu i wywieraniu presji.',
+    why: 'Na koniec gry pokazuje średnią rzutów każdej strony. Oczekiwana średnia to 3,5: więcej to fart, mniej to pech.',
   },
 
   dice: {

@@ -4,6 +4,7 @@ import type { Track } from '../lib/game'
 import { PLAYERS, type PerPlayer, type Player, type PlayerId } from '../lib/players'
 import { rest, TAP_LOCK_MS, useCooldown } from '../lib/useCooldown'
 import { Section } from './Section'
+import { RollInfo } from './RollInfo'
 import { WheelPicker } from './WheelPicker'
 import { TONE } from './tone'
 
@@ -51,6 +52,7 @@ export function RollTracker({
     // The wheel's rows take what the body has left after the caption (h-7, h-5 when short) and the log (h-5).
     <Section
       title={t(`${track}.title`)}
+      titleAction={<RollInfo track={track} />}
       columnsClassName="grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       bodyClassName="grid-rows-[minmax(0,1fr)_auto_auto] gap-y-0 [container-type:size] [--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_48px)/3))] short:[--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_40px)/3))]"
     >

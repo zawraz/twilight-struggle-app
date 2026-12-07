@@ -9,6 +9,7 @@ export const en = {
   confirmQuestion: 'Confirm?',
   undo: 'Undo',
   cancel: 'Cancel',
+  close: 'Close',
   sides: { ussr: 'USSR', us: 'US' },
   tabs: { log: 'Log', cards: 'Cards' },
 
@@ -172,6 +173,21 @@ export const en = {
     log: 'Last success rolls: {{side}}',
     result: 'Sum',
     resultFor: 'Sum: {{side}}',
+  },
+
+  successInfo: {
+    open: 'How do success rolls work?',
+    title: 'Success rolls',
+    how: 'Success: + the number of faces that would have failed. Failure: − the number of faces that would have succeeded.',
+    example: 'Space Race (1–4): success +2, failure −4.',
+    why: 'Every roll is worth 0 on average. The end-of-game sum shows who was luckier: plus is good luck, minus is bad luck.',
+  },
+
+  diceInfo: {
+    open: 'What are regular rolls for?',
+    title: 'Regular rolls',
+    how: 'Log plain die rolls here, mainly for coups and realignment rolls.',
+    why: "At the end of the game it shows each side's roll average. The expected average is 3.5: above is good luck, below is bad luck.",
   },
 
   dice: {
