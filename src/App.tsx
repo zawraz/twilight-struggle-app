@@ -176,7 +176,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
           />
         </div>
       </main>
-      {askingNewGame && <NewGameDialog syncs={!!sync} room={sync?.missing ? null : room} onChoose={chooseNewGame} onCancel={() => setAskingNewGame(false)} />}
+      {askingNewGame && <NewGameDialog syncs={!!sync} onChoose={chooseNewGame} onCancel={() => setAskingNewGame(false)} />}
     </div>
   )
 }

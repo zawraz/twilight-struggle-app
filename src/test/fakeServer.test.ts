@@ -32,14 +32,12 @@ describe('fakeServer', () => {
     expect(b.games).toHaveLength(1)
   })
 
-  it('create opens a room under the next code; restart replaces its game with a fresh one', async () => {
+  it('create opens a room with a fresh game under the next code', async () => {
     const fake = fakeServer({}, { codes: ['AB#2'] })
     const code = await fake.create(false)
     expect(code).toBe('AB#2')
     await fake.dispatch(code, { target: 'cards', action: { type: 'nextTurn' } })
     expect(fake.rooms.get(code)?.state).toEqual(roomReducer(newRoom(), { target: 'cards', action: { type: 'nextTurn' } }))
-    await fake.restart(code, true)
-    expect(fake.rooms.get(code)?.state).toEqual(newRoom(true))
   })
 
   it('held listeners hear nothing until released', () => {

@@ -1,6 +1,6 @@
 import { ConvexReactClient } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import { newRoom, roomReducer } from './room'
+import { roomReducer } from './room'
 import type { OnlineGame, SyncListener, SyncServer } from './syncServer'
 
 /**
@@ -66,11 +66,6 @@ export function convexServer(url: string): SyncServer {
     async create(vanilla) {
       // A new room has no code until the server picks one, so nothing to show before it answers.
       return open().mutation(api.game.create, { vanilla })
-    },
-    async restart(code, vanilla) {
-      await open().mutation(api.game.restart, { code, vanilla }, {
-        optimisticUpdate: (store) => store.setQuery(api.game.get, { code }, { state: newRoom(vanilla), updatedAt: Date.now() }),
-      })
     },
     async dispatch(code, action) {
       await open().mutation(api.game.dispatch, { code, action }, {

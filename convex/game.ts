@@ -43,16 +43,6 @@ export const create = mutation({
   },
 })
 
-/** Starts a fresh game in a room: every phone in it resets. */
-export const restart = mutation({
-  args: { code: v.string(), vanilla: v.boolean() },
-  handler: async (ctx, { code, vanilla }) => {
-    const doc = await byCode(ctx, code)
-    if (!doc) throw new Error('No such room')
-    await ctx.db.patch('gameRooms', doc._id, { ...newRoom(vanilla), updatedAt: Date.now() })
-  },
-})
-
 /** Applies one action to a room's game. Actions run one at a time, so taps on two phones never clash. */
 export const dispatch = mutation({
   args: { code: v.string(), action: roomAction },

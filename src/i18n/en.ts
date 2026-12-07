@@ -132,7 +132,6 @@ export const en = {
     offlineHint: 'A game on this phone only',
     online: 'Online',
     onlineHint: 'Opens a new room shared by both phones, with a code to show the other player.',
-    onlineRestartHint: 'Restarts room {{code}}: every phone in it starts over.',
     promo: '+ Baghdad Pact and Martial Law',
     start: 'Start',
     cancel: 'Cancel',

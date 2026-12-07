@@ -152,7 +152,6 @@ export const pl = {
     offlineHint: 'Gra tylko na tym telefonie',
     online: 'Online',
     onlineHint: 'Otwiera nowy pokój wspólny dla obu telefonów, z kodem do pokazania drugiemu graczowi.',
-    onlineRestartHint: 'Zaczyna od nowa grę w pokoju {{code}}: na każdym telefonie w nim.',
     promo: '+ Pakt Bagdadzki i Stan Wojenny',
     start: 'Rozpocznij',
     cancel: 'Anuluj',

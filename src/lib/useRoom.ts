@@ -5,7 +5,10 @@ import { loadMoves, newRoom, roomReducer, saveMoves, type Move, type RoomAction,
 import { isRoomCode } from './roomCode'
 import type { OnlineGame, SyncServer } from './syncServer'
 
-/** Offline: the game lives on this phone alone. Online: it is the game of a room, shared with every phone in it. */
+/**
+ * Offline: the game lives on this phone alone. Online: it is the game of a room, shared with every
+ * phone in it, until it ends: an ended game sends every phone back offline.
+ */
 export type SyncMode = 'online' | 'offline'
 
 export const SYNC_MODE_KEY = 'ts-companion:sync-mode:v1'
@@ -24,10 +27,7 @@ export interface RoomSync {
   connected: boolean
   /** Online only: the server answered that there is no room with this code (left alone too long). */
   missing: boolean
-  /**
-   * A fresh game in this mode, `vanilla` without the promo cards. Online: in this phone's room, so
-   * every phone in it resets, or in a new room when there is none. Offline: no room is touched.
-   */
+  /** A fresh game in this mode, `vanilla` without the promo cards. Online: in a new room. Offline: no room is touched. */
   newGame: (mode: SyncMode, vanilla: boolean) => void
   /** Replaces this phone's game with the room's, for good, and goes online in that room. */
   join: (code: string, game: OnlineGame) => void
@@ -113,6 +113,11 @@ export function useRoom(server: SyncServer | null): Room {
   const [connected, setConnected] = useState(false)
   // Which New Game → Online the server's answer is for: a later choice makes an earlier answer stale.
   const opening = useRef(0)
+  // The room this phone is ending the game in: it stays until the server has the end, so the others hear it.
+  const ending = useRef<string | null>(null)
+
+  /** Takes this phone out of the room, if it is still in it, keeping the game on screen. */
+  const leaveRoom = (code: string) => setPlace((p) => (p.mode === 'online' && p.room === code ? { ...p, mode: 'offline', room: null } : p))
 
   useEffect(() => saveRoom(state), [state])
   useEffect(() => {
@@ -129,6 +134,8 @@ export function useRoom(server: SyncServer | null): Room {
         setLive(game !== null)
         setMissing(game === null)
         if (game) local({ target: 'replace', state: game.state })
+        // An ended game is over for good: nothing is left to share, so the phone goes on offline.
+        if (game?.state.game.ended && ending.current !== room) leaveRoom(room)
       },
       onConnected: setConnected,
     })
@@ -142,7 +149,14 @@ export function useRoom(server: SyncServer | null): Room {
   const act = (action: RoomAction) => {
     if (!server || mode === 'offline') return local(action)
     if (!room || !live) return
-    server.dispatch(room, action).catch((error: unknown) => console.error('Change not saved', error))
+    const ends = action.target === 'game' && action.action.type === 'end'
+    if (ends) ending.current = room
+    server.dispatch(room, action).then(
+      () => {
+        if (ends) leaveRoom(room)
+      },
+      (error: unknown) => console.error('Change not saved', error),
+    )
   }
 
   function openRoom(sync: SyncServer, vanilla: boolean) {
@@ -178,13 +192,10 @@ export function useRoom(server: SyncServer | null): Room {
       missing,
       newGame: (next, vanilla) => {
         local({ target: 'replace', state: newRoom(vanilla) })
-        if (next === 'offline') {
+        if (next === 'online') openRoom(server, vanilla)
+        else {
           opening.current++
           setPlace((p) => ({ ...p, mode: 'offline', room: null }))
-        } else if (room && !missing) {
-          server.restart(room, vanilla).catch((error: unknown) => console.error('Could not restart the room', error))
-        } else {
-          openRoom(server, vanilla)
         }
       },
       join: (code, game) => {

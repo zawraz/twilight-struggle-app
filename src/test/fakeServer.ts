@@ -36,7 +36,7 @@ export function fakeServer(initial: Record<string, OnlineGame> = {}, options: Op
   const listeners = new Map<SyncListener, string>()
   let held = options.held ?? false
   let connected = true
-  let waiting: { code: string; action: RoomAction }[] = []
+  let waiting: { code: string; action: RoomAction; sent: () => void }[] = []
   const codes = [...(options.codes ?? ['N3W#', 'N3W@', 'N3W&'])]
   const creates: (() => void)[] = []
 
@@ -81,17 +81,19 @@ export function fakeServer(initial: Record<string, OnlineGame> = {}, options: Op
       if (!options.holdCreate) return Promise.resolve(make())
       return new Promise((resolve) => creates.push(() => resolve(make())))
     },
-    async restart(code, vanilla) {
-      if (!fake.rooms.has(code)) throw new Error('No such room')
-      fake.rooms.set(code, { state: newRoom(vanilla), updatedAt: Date.now() })
-      tell(code)
-    },
-    async dispatch(code, action) {
+    dispatch(code, action) {
       const game = fake.rooms.get(code)
-      if (!game) throw new Error('No such room')
-      if (connected) fake.rooms.set(code, { state: roomReducer(game.state, action), updatedAt: Date.now() })
-      else waiting.push({ code, action })
-      tell(code)
+      if (!game) return Promise.reject(new Error('No such room'))
+      if (connected) {
+        fake.rooms.set(code, { state: roomReducer(game.state, action), updatedAt: Date.now() })
+        tell(code)
+        return Promise.resolve()
+      }
+      // As Convex does: the change shows at once, and resolves once the server has it.
+      return new Promise<void>((sent) => {
+        waiting.push({ code, action, sent })
+        tell(code)
+      })
     },
     setConnected(up) {
       connected = up
@@ -103,6 +105,7 @@ export function fakeServer(initial: Record<string, OnlineGame> = {}, options: Op
           if (game) fake.rooms.set(code, { state: roomReducer(game.state, action), updatedAt: Date.now() })
         }
         new Set(sent.map((w) => w.code)).forEach(tell)
+        sent.forEach((w) => w.sent())
       }
       for (const l of listeners.keys()) l.onConnected(up)
     },

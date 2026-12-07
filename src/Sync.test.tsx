@@ -135,34 +135,33 @@ describe('New Game: Offline or Online', () => {
     expect(fake.rooms.get('N3W#')?.state.cards.deck).toBe(22)
   })
 
-  it('an online new game on a phone in a room starts over in that room', async () => {
+  it('ending the game takes this phone out of the room once the server has the end', async () => {
     stored('online', atTurn(3))
     const fake = fakeServer({ [ROOM]: online(3) })
     const user = setup(fake)
     await endGame(user)
+    expect(fake.rooms.get(ROOM)?.state.game.ended).toBe(true)
+    expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
+    expect(fake.open).toBe(false)
+    expect(screen.getByTestId('sync-icon')).toHaveAttribute('data-live', 'false')
+    // The next online game is in a new room.
     await user.click(within(header()).getByRole('button', { name: t('newGame') }))
-    expect(screen.getByRole('button', { name: /^Online/ })).toHaveAccessibleName(
-      `Online${t('newGameDialog.onlineRestartHint', { code: ROOM })}`,
-    )
     await user.click(screen.getByRole('button', { name: /^Online/ }))
-    expect(fake.created).toBe(0)
-    expect(fake.rooms.get(ROOM)?.state).toEqual(newRoom(true))
-    expect(turn()).toHaveAccessibleName('Tura 1 z 10')
+    await act(async () => {})
+    expect(fake.created).toBe(1)
+    expect(localStorage.getItem(ROOM_KEY)).toBe('N3W#')
   })
 
-  it('an offline new game on a synced phone leaves the room alone', async () => {
+  it('a phone ending the game offline stays in the room until the end reaches the server', async () => {
     stored('online', atTurn(3))
     const fake = fakeServer({ [ROOM]: online(3) })
     const user = setup(fake)
-    // Ending is a change to the room's game like any other; New Game → Offline is not.
+    act(() => fake.setConnected(false))
     await endGame(user)
-    const ended = fake.rooms.get(ROOM)
-    await user.click(within(header()).getByRole('button', { name: t('newGame') }))
-    await user.click(screen.getByRole('button', { name: /^Offline/ }))
-    expect(fake.rooms.get(ROOM)).toBe(ended)
-    expect(fake.rooms.get(ROOM)?.state.cards.turn).toBe(3)
-    expect(fake.open).toBe(false)
-    expect(turn()).toHaveAccessibleName('Tura 1 z 10')
+    expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('online')
+    await act(async () => fake.setConnected(true))
+    expect(fake.rooms.get(ROOM)?.state.game.ended).toBe(true)
+    expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
   })
 
   it('blocks changes while the room opens, and leaving then goes on offline for good', async () => {
@@ -210,7 +209,7 @@ describe('A synced phone', () => {
     expect(fake.rooms.get('OTH3')?.state.cards.turn).toBe(8)
   })
 
-  it('goes to the log when the other phone ends the game', async () => {
+  it('goes to the log and offline when the other phone ends the game', async () => {
     stored('online', atTurn(3))
     const fake = fakeServer({ [ROOM]: online(3) })
     const user = setup(fake)
@@ -219,6 +218,9 @@ describe('A synced phone', () => {
     act(() => fake.replace(ROOM, { state: ended, updatedAt: Date.now() }))
     expect(within(header()).getByRole('button', { name: t('newGame') })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: t('tabs.log') })).toHaveAttribute('aria-selected', 'true')
+    // The game is over: this phone leaves the room too, keeping the results.
+    expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
+    expect(fake.open).toBe(false)
   })
 
   it('after a reload shows the last game at once, read-only until the server answers', async () => {

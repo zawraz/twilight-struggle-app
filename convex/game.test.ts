@@ -41,14 +41,6 @@ describe('rooms', () => {
     expect((await t.query(api.game.get, { code: b }))?.state.cards.turn).toBe(1)
   })
 
-  it('restarts a room with a fresh game under the same code', async () => {
-    const t = setup()
-    const code = await t.mutation(api.game.create, { vanilla: false })
-    await t.mutation(api.game.dispatch, { code, action: nextTurn })
-    await t.mutation(api.game.restart, { code, vanilla: true })
-    expect((await t.query(api.game.get, { code }))?.state).toEqual(newRoom(true))
-  })
-
   it('applies an action through the app reducer and marks when it changed', async () => {
     const t = setup()
     const code = await t.mutation(api.game.create, { vanilla: false })
@@ -61,10 +53,9 @@ describe('rooms', () => {
     expect(after.updatedAt).toBeGreaterThan(before)
   })
 
-  it('refuses a change or a restart in a room that does not exist', async () => {
+  it('refuses a change in a room that does not exist', async () => {
     const t = setup()
     await expect(t.mutation(api.game.dispatch, { code: 'ABCD', action: { target: 'undoLast' } })).rejects.toThrow('No such room')
-    await expect(t.mutation(api.game.restart, { code: 'ABCD', vanilla: false })).rejects.toThrow('No such room')
   })
 
   it('refuses a malformed action before running it', async () => {

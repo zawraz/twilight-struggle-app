@@ -23,8 +23,6 @@ export interface SyncServer {
   watch: (code: string, listener: SyncListener) => () => void
   /** Opens a new room with a fresh game, `vanilla` without the promo cards. Resolves to its code. */
   create: (vanilla: boolean) => Promise<string>
-  /** Starts a fresh game in a room; shown to its watchers at once. */
-  restart: (code: string, vanilla: boolean) => Promise<void>
   /** Applies one action to a room's game; shown to its watchers at once. */
   dispatch: (code: string, action: RoomAction) => Promise<void>
 }
