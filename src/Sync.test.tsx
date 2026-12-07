@@ -143,7 +143,7 @@ describe('New Game: Offline or Online', () => {
     expect(fake.rooms.get(ROOM)?.state.game.ended).toBe(true)
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
     expect(fake.open).toBe(false)
-    expect(screen.getByTestId('sync-icon')).toHaveAttribute('data-live', 'false')
+    expect(screen.queryByTestId('sync-online-mark')).not.toBeInTheDocument()
     // The next online game is in a new room.
     await user.click(within(header()).getByRole('button', { name: t('newGame') }))
     await user.click(screen.getByRole('button', { name: /^Online/ }))
@@ -386,18 +386,18 @@ describe('The people panel', () => {
     expect(turn()).toHaveAccessibleName('Tura 5 z 10')
   })
 
-  it('turns the icon green while online and connected, and marks a lost connection with a cloud', async () => {
+  it('marks the icon with a green cloud while online and connected, and a red one when the connection is lost', async () => {
     stored('online', atTurn(2))
     const fake = fakeServer({ [ROOM]: online(2) })
     const user = setup(fake)
     expect(screen.queryByTestId('sync-offline-mark')).not.toBeInTheDocument()
-    expect(screen.getByTestId('sync-icon')).toHaveAttribute('data-live', 'true')
+    expect(screen.getByTestId('sync-online-mark')).toBeInTheDocument()
     act(() => fake.setConnected(false))
     expect(screen.getByTestId('sync-offline-mark')).toBeInTheDocument()
-    expect(screen.getByTestId('sync-icon')).toHaveAttribute('data-live', 'false')
+    expect(screen.queryByTestId('sync-online-mark')).not.toBeInTheDocument()
     await openPanel(user)
     await user.click(within(panel()).getByRole('button', { name: t('sync.leave') }))
     expect(screen.queryByTestId('sync-offline-mark')).not.toBeInTheDocument()
-    expect(screen.getByTestId('sync-icon')).toHaveAttribute('data-live', 'false')
+    expect(screen.queryByTestId('sync-online-mark')).not.toBeInTheDocument()
   })
 })
