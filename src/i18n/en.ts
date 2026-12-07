@@ -211,7 +211,8 @@ export const en = {
     ops_one: '{{count}} Op',
     ops_other: '{{count}} Ops',
     successes: 'Influence removed',
-    percent: '{{value}}%',
+    /** "58 %": spaced as in Polish, so the number and its sign read apart in the tables. */
+    percent: '{{value}} %',
   },
 
   lastRolls: 'Last 3 rolls:',
