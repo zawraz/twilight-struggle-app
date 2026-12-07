@@ -46,7 +46,7 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           {online && sync.connected && sync.live && (
             <span
               data-testid="sync-online-mark"
-              className={`absolute -right-1 -bottom-0.5 size-2.5 rounded-full bg-go ring-2 ${open ? 'ring-gold' : 'ring-surface-sunken'}`}
+              className={`absolute -right-2 -bottom-1.5 size-2.5 rounded-full bg-go ring-2 ${open ? 'ring-gold' : 'ring-surface-sunken'}`}
               aria-hidden="true"
             />
           )}
