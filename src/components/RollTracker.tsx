@@ -104,6 +104,8 @@ interface PlayerColumnProps
 }
 
 const COLUMN = ['col-start-1', 'col-start-3']
+/** Each logged value by age, newest first: the latest roll stands out, older ones fade the farther back they go. */
+const AGE = ['text-ink', 'opacity-55', 'opacity-30']
 /** How a locked part of the tracker shows while no game is running. */
 const LOCKED = 'opacity-20 grayscale'
 
@@ -187,11 +189,11 @@ function PlayerColumn({
       <div
         className={`${COLUMN[column]} row-start-3 flex h-5 min-w-0 items-center justify-center whitespace-nowrap text-ink-muted transition-opacity ${stopped ? LOCKED : ''}`}
       >
-        {count === 0 && <span className="font-mono text-xs opacity-70">{t('noRolls')}</span>}
+        {count === 0 && <span className="font-mono text-sm opacity-70">{t('noRolls')}</span>}
         {/* Centred under the button. Too narrow for every value: the oldest is clipped on the left, the newest stays in view. */}
         <ol
           aria-label={t(`${track}.log`, { side })}
-          className="flex min-w-0 max-w-full justify-end gap-0.5 overflow-hidden font-mono text-xs leading-5"
+          className="flex min-w-0 max-w-full justify-end gap-0.5 overflow-hidden font-mono text-sm leading-5"
         >
           {latest.map(({ v, i }) => {
             const isNew = resting && i === count - 1
@@ -202,7 +204,7 @@ function PlayerColumn({
                 key={i}
                 data-new={isNew}
                 style={{ ...tone.flashVars, animationDuration: `${TAP_LOCK_MS}ms` } as CSSProperties}
-                className={`shrink-0 rounded-counter px-1 opacity-70 ${isNew ? 'animate-log-flash' : ''}`}
+                className={`shrink-0 rounded-counter px-1 ${AGE[count - 1 - i]} ${isNew ? 'animate-log-flash' : ''}`}
               >
                 {formatValue(v)}
               </li>
