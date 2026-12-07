@@ -248,6 +248,8 @@ describe('A synced phone', () => {
     await cardsTab(user)
     expect(turn()).toHaveAccessibleName('Tura 4 z 10')
     await chooseNewGame(user, 'Online')
+    // The code comes with the server's answer.
+    await act(async () => {})
     expect(fake.created).toBe(1)
     expect(localStorage.getItem(ROOM_KEY)).toBe('N3W#')
   })
@@ -386,7 +388,7 @@ describe('The people panel', () => {
     expect(turn()).toHaveAccessibleName('Tura 5 z 10')
   })
 
-  it('marks the icon with a green cloud while online and connected, and a red one when the connection is lost', async () => {
+  it('marks the icon with a green dot while online and connected, and a red cloud when the connection is lost', async () => {
     stored('online', atTurn(2))
     const fake = fakeServer({ [ROOM]: online(2) })
     const user = setup(fake)

@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Users, X } from 'lucide-react'
+import { CloudOff, Users, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OnlineGame } from '../lib/syncServer'
@@ -21,13 +21,13 @@ const ACTION = `flex h-10 items-center justify-center gap-1.5 rounded-counter bo
  * The people icon: whether this phone is in a room, sharing its game. Offline, its panel takes a
  * room's code and offers to join it; online, it shows the code to read out across the table, the
  * connection, and the way out to go on offline.
- * A green cloud on the icon says the phone is in a room and connected; a red one crossed out, that it has lost the server.
+ * A green dot on the icon says the phone is in a room and connected; a red crossed-out cloud, that it has lost the server.
  */
 export function SyncButton({ sync, notify }: SyncButtonProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const online = sync.mode === 'online'
-  // In a room and connected: a green cloud on the icon.
+  // In a room and connected: a green dot on the icon.
   const live = online && sync.connected && sync.live
   const close = () => setOpen(false)
 
@@ -52,11 +52,13 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           />
         )}
         {live && (
-          <Cloud
+          <span
             data-testid="sync-online-mark"
-            className="absolute -right-1.5 -bottom-1.5 size-4 rounded-full bg-surface p-0.5 text-go"
+            className="absolute -right-1.5 -bottom-1.5 grid size-4 place-items-center rounded-full bg-surface"
             aria-hidden="true"
-          />
+          >
+            <span className="size-2.5 rounded-full bg-go" />
+          </span>
         )}
       </button>
       {open && (
