@@ -384,15 +384,18 @@ describe('The people panel', () => {
     expect(turn()).toHaveAccessibleName('Tura 5 z 10')
   })
 
-  it('marks a lost connection on the icon only while online', async () => {
+  it('marks the icon green while online and connected, and a lost connection with a cloud', async () => {
     stored('online', atTurn(2))
     const fake = fakeServer({ [ROOM]: online(2) })
     const user = setup(fake)
     expect(screen.queryByTestId('sync-offline-mark')).not.toBeInTheDocument()
+    expect(screen.getByTestId('sync-online-mark')).toBeInTheDocument()
     act(() => fake.setConnected(false))
     expect(screen.getByTestId('sync-offline-mark')).toBeInTheDocument()
+    expect(screen.queryByTestId('sync-online-mark')).not.toBeInTheDocument()
     await openPanel(user)
     await user.click(within(panel()).getByRole('button', { name: t('sync.leave') }))
     expect(screen.queryByTestId('sync-offline-mark')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('sync-online-mark')).not.toBeInTheDocument()
   })
 })

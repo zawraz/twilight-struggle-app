@@ -21,7 +21,7 @@ const ACTION = `flex h-10 items-center justify-center gap-1.5 rounded-counter bo
  * The people icon: whether this phone is in a room, sharing its game. Offline, its panel takes a
  * room's code and offers to join it; online, it shows the code to read out across the table, the
  * connection, and the way out to go on offline.
- * A cloud mark on the icon says an online phone has lost the server.
+ * A green dot on the icon says the phone is in a room and connected; a cloud mark, that it has lost the server.
  */
 export function SyncButton({ sync, notify }: SyncButtonProps) {
   const { t } = useTranslation()
@@ -46,6 +46,13 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           <CloudOff
             data-testid="sync-offline-mark"
             className="absolute -right-1.5 -bottom-1.5 size-4 rounded-full bg-surface p-0.5 text-danger"
+            aria-hidden="true"
+          />
+        )}
+        {online && sync.connected && sync.live && (
+          <span
+            data-testid="sync-online-mark"
+            className="absolute -right-1 -bottom-1 size-3 rounded-full border-2 border-surface bg-go"
             aria-hidden="true"
           />
         )}
