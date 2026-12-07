@@ -112,7 +112,6 @@ function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) 
           <span data-testid="room-code" className="font-mono text-4xl leading-none tracking-[0.25em] text-gold-text pl-[0.25em]">
             {sync.room}
           </span>
-          <span className="text-center text-xs text-ink-muted">{t('sync.share')}</span>
         </div>
       )}
       <p role="status" className={`text-sm ${trouble ? 'text-danger' : 'text-ink-muted'}`}>

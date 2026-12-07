@@ -145,7 +145,6 @@ export const en = {
     online: 'This phone: online',
     offline: 'This phone: offline',
     roomCode: 'Room code',
-    share: 'Show it to the other player: they join with it from this icon.',
     opening: 'Opening a room…',
     connected: 'Connected',
     disconnected: 'No connection: changes will be sent once it is back. You can also leave and go on offline.',

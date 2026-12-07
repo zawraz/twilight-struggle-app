@@ -166,7 +166,6 @@ export const pl = {
     online: 'Ten telefon: online',
     offline: 'Ten telefon: offline',
     roomCode: 'Kod pokoju',
-    share: 'Pokaż go drugiemu graczowi: dołączy nim przez tę ikonę.',
     opening: 'Otwieranie pokoju…',
     connected: 'Połączono',
     disconnected: 'Brak połączenia: zmiany zostaną wysłane po powrocie. Możesz też wyjść i grać dalej offline.',
