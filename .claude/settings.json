@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "convex": {
+      "source": {
+        "source": "github",
+        "repo": "convex/convex-backend-skill"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "convex@convex": true
+  }
+}
