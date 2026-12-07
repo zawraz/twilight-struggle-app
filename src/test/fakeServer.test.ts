@@ -32,7 +32,7 @@ describe('fakeServer', () => {
   it('start replaces the game with a fresh one', async () => {
     const turned = roomReducer(newRoom(), { target: 'cards', action: { type: 'nextTurn' } })
     const fake = fakeServer({ state: turned, updatedAt: 0 })
-    await fake.start()
+    await fake.start(false)
     expect(fake.game?.state).toEqual(newRoom())
   })
 

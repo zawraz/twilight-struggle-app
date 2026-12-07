@@ -54,6 +54,15 @@ async function setup(saved?: CardsState) {
   return user
 }
 
+/** New Game, then Start in its dialog, ticking the promo cards unless asked for a vanilla game. */
+async function startNewGame(user: User, deck: 'promo' | 'vanilla' = 'promo') {
+  await user.click(screen.getByRole('button', { name: t('newGame') }))
+  const dialog = screen.getByRole('dialog', { name: t('newGameDialog.title') })
+  const promo = within(dialog).getByRole<HTMLInputElement>('checkbox', { name: t('newGameDialog.promo') })
+  if (promo.checked !== (deck === 'promo')) await user.click(promo)
+  await user.click(within(dialog).getByRole('button', { name: t('newGameDialog.start') }))
+}
+
 async function nextTurns(user: User, times: number) {
   for (let i = 0; i < times; i++) {
     await user.click(screen.getByRole('button', { name: t('cards.nextTurn') }))
@@ -121,9 +130,37 @@ describe('Karty: once the game has ended', () => {
     markTheirs('Nasser')
     expect(theirHandIcon('Nasser')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     await user.click(screen.getByRole('button', { name: t('cards.nextTurn') }))
     expect(turn()).toHaveTextContent('2')
+  })
+})
+
+describe('Karty: promo cards or vanilla', () => {
+  it('asks at New Game, and a vanilla game leaves Baghdad Pact and Martial Law out of the deck', async () => {
+    const user = await setup()
+    expect(row('Pakt Bagdadzki')).toBeDefined()
+    await user.click(screen.getByRole('button', { name: t('end') }))
+    await user.click(screen.getByRole('button', { name: t('end') }))
+    await startNewGame(user, 'vanilla')
+    expect(rows()).toHaveLength(38)
+    expect(row('Pakt Bagdadzki')).toBeUndefined()
+    await nextTurns(user, 7)
+    expect(row('Stan Wojenny')).toBeUndefined()
+    expect(rows()).toHaveLength(109)
+  })
+
+  it('asks only for the promo cards on a phone without sync, unticked, and Cancel keeps the game', async () => {
+    const user = await setup()
+    await user.click(screen.getByRole('button', { name: t('end') }))
+    await user.click(screen.getByRole('button', { name: t('end') }))
+    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    const dialog = screen.getByRole('dialog', { name: t('newGameDialog.title') })
+    expect(within(dialog).queryByRole('button', { name: /^Offline/ })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('checkbox', { name: t('newGameDialog.promo') })).not.toBeChecked()
+    await user.click(within(dialog).getByRole('button', { name: t('newGameDialog.cancel') }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t('newGame') })).toBeInTheDocument()
   })
 })
 
@@ -677,7 +714,7 @@ describe('Karty: my hand', () => {
 
     await user.click(screen.getByRole('button', { name: t('end') }))
     await user.click(screen.getByRole('button', { name: t('end') }))
-    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     expect(myHandIcon('Nasser')).not.toBeInTheDocument()
   })
 
@@ -686,7 +723,7 @@ describe('Karty: my hand', () => {
     markMine('Nasser')
     await user.click(screen.getByRole('button', { name: t('end') }))
     await user.click(screen.getByRole('button', { name: t('end') }))
-    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     expect(myHandIcon('Nasser')).not.toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem(MY_HAND_KEY)!)).toEqual([])
   })
@@ -777,7 +814,7 @@ describe('Karty: my hand', () => {
 
     await user.click(screen.getByRole('button', { name: t('end') }))
     await user.click(screen.getByRole('button', { name: t('end') }))
-    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     expect(theirHandIcon('Fidel')).not.toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem(THEIR_HAND_KEY)!)).toEqual([])
   })
@@ -838,7 +875,7 @@ describe('Karty: last action', () => {
     await discard(user, 'Blokada')
     await user.click(screen.getByRole('button', { name: t('end') }))
     await user.click(screen.getByRole('button', { name: t('end') }))
-    await user.click(screen.getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     expect(lastAction(t('cards.noLastAction'))).toBeInTheDocument()
   })
 })
@@ -1067,7 +1104,7 @@ describe('Karty: saved progress', () => {
 
     await user.click(screen.getByRole('button', { name: 'Zakończ grę' }))
     await user.click(screen.getByRole('button', { name: 'Zakończ grę' }))
-    await user.click(screen.getByRole('button', { name: 'Nowa gra' }))
+    await startNewGame(user)
     expect(turn()).toHaveTextContent('1')
     expect(stateOf('Blokada')).toBe('available')
   })
@@ -1087,7 +1124,7 @@ describe('Karty: saved progress', () => {
 
     await user.click(screen.getByRole('button', { name: 'Zakończ grę' }))
     await user.click(screen.getByRole('button', { name: 'Zakończ grę' }))
-    await user.click(screen.getByRole('button', { name: 'Nowa gra' }))
+    await startNewGame(user)
     expect(side().getByRole('button', { name: 'USA' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

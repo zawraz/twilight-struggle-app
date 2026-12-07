@@ -146,6 +146,8 @@ export const pl = {
     offlineHint: 'Gra tylko na tym telefonie',
     online: 'Online',
     onlineHint: 'Wspólna gra na obu telefonach. Zastępuje obecną grę online.',
+    promo: '+ Pakt Bagdadzki i Stan Wojenny',
+    start: 'Rozpocznij',
     cancel: 'Anuluj',
   },
 

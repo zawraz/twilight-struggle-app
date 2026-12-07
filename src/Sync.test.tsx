@@ -50,11 +50,13 @@ async function endGame(user: User) {
   await user.click(within(header()).getByRole('button', { name: t('end') }))
 }
 
-/** Ends the game, presses New Game and picks a mode in the dialog. */
-async function chooseNewGame(user: User, label: string) {
+/** Ends the game, presses New Game and picks a mode in the dialog, ticking the promo cards unless asked for a vanilla game. */
+async function chooseNewGame(user: User, label: string, deck: 'promo' | 'vanilla' = 'promo') {
   await endGame(user)
   await user.click(within(header()).getByRole('button', { name: t('newGame') }))
-  await user.click(within(screen.getByRole('dialog', { name: t('newGameDialog.title') })).getByRole('button', { name: new RegExp(`^${label}`) }))
+  const dialog = screen.getByRole('dialog', { name: t('newGameDialog.title') })
+  if (deck === 'promo') await user.click(within(dialog).getByRole('checkbox', { name: t('newGameDialog.promo') }))
+  await user.click(within(dialog).getByRole('button', { name: new RegExp(`^${label}`) }))
 }
 
 afterEach(() => {
@@ -69,6 +71,8 @@ describe('New Game: Offline or Online', () => {
     const dialog = screen.getByRole('dialog', { name: t('newGameDialog.title') })
     expect(within(dialog).getByRole('button', { name: /^Offline/ })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: /^Online/ })).toBeInTheDocument()
+    // Vanilla, unless the promo cards are ticked.
+    expect(within(dialog).getByRole('checkbox', { name: t('newGameDialog.promo') })).not.toBeChecked()
     await user.click(within(dialog).getByRole('button', { name: t('newGameDialog.cancel') }))
     expect(screen.queryByRole('dialog', { name: t('newGameDialog.title') })).not.toBeInTheDocument()
     expect(within(header()).getByRole('button', { name: t('newGame') })).toBeInTheDocument()
@@ -84,6 +88,14 @@ describe('New Game: Offline or Online', () => {
     expect(fake.opens).toBe(0)
     expect(fake.game).toBeNull()
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('offline')
+  })
+
+  it('an online vanilla game starts the online game without the promo cards', async () => {
+    const fake = fakeServer(online(5))
+    const user = setup(fake)
+    await chooseNewGame(user, 'Online', 'vanilla')
+    expect(fake.game?.state).toEqual(newRoom(true))
+    expect(fake.game?.state.cards.deck).toBe(22)
   })
 
   it('an online new game replaces the online game and syncs', async () => {

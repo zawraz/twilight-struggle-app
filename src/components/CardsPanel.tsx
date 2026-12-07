@@ -169,7 +169,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
   // A revealed hand is the other player's: the cards this player holds can't be in it.
   const pickable = pickableIds(cards).filter((id) => !(isReveal(pending) && myHand.has(id)))
   // By ops value, so a phase that joins mixes in with the rest; within a value, alphabetically in the app's language.
-  const inPlay = [...cardsInPlay(cards.turn)].sort(
+  const inPlay = [...cardsInPlay(cards.turn, cards.vanilla)].sort(
     (a, b) => a.value - b.value || cardName(a, language).localeCompare(cardName(b, language), language),
   )
   const startedPhases = PHASES.filter((phase) => phaseStarted(phase, cards.turn))

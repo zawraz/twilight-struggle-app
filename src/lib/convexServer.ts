@@ -63,9 +63,9 @@ export function convexServer(url: string): SyncServer {
         release()
       }
     },
-    async start() {
-      await open().mutation(api.game.start, {}, {
-        optimisticUpdate: (store) => store.setQuery(api.game.get, {}, { state: newRoom(), updatedAt: Date.now() }),
+    async start(vanilla) {
+      await open().mutation(api.game.start, { vanilla }, {
+        optimisticUpdate: (store) => store.setQuery(api.game.get, {}, { state: newRoom(vanilla), updatedAt: Date.now() }),
       })
     },
     async dispatch(action) {

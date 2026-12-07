@@ -71,7 +71,8 @@ export type RoomAction =
   /** Takes the last move back. */
   | { target: 'undoLast' }
 
-export const newRoom = (): RoomState => ({ game: newGame(), cards: newCards(), moves: [] })
+/** A fresh game; `vanilla` leaves the promo cards out. */
+export const newRoom = (vanilla = false): RoomState => ({ game: newGame(), cards: newCards(vanilla), moves: [] })
 
 const isArmed = (move: Move): boolean => (move.type === 'card' || move.type === 'event' ? move.before !== null : move.armed)
 

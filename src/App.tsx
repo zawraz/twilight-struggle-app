@@ -41,7 +41,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
   const tabs = TAB_IDS.map((id) => ({ id, label: t(`tabs.${id}`), icon: TAB_ICONS[id] }))
   // Shared with the other phone while this one is online.
   const { game, dispatch, cards, dispatchCards, moves, act, sync } = useRoom(server)
-  const [askingMode, setAskingMode] = useState(false)
+  const [askingNewGame, setAskingNewGame] = useState(false)
   const [tab, setTab] = useState<TabId>('log')
   const [toast, showToast, dismissToast] = useToast()
   // Kept here, not in the Karty tab, so New Game can clear it.
@@ -65,9 +65,13 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
     setTab('cards')
   }
 
-  function chooseMode(mode: SyncMode) {
-    setAskingMode(false)
-    sync?.newGame(mode)
+  function chooseNewGame(vanilla: boolean, mode: SyncMode) {
+    setAskingNewGame(false)
+    if (sync) sync.newGame(mode, vanilla)
+    else {
+      dispatch({ type: 'newGame' })
+      dispatchCards({ type: 'newGame', vanilla })
+    }
     startedNewGame()
   }
   // Both panels stay mounted, so a wheel's pick and a pending undo survive a tab switch.
@@ -89,12 +93,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
               ended={game.ended}
               // A new game starts at the deck.
               onEnd={() => dispatch({ type: 'end' })}
-              onNewGame={() => {
-                if (sync) return setAskingMode(true)
-                dispatch({ type: 'newGame' })
-                dispatchCards({ type: 'newGame' })
-                startedNewGame()
-              }}
+              onNewGame={() => setAskingNewGame(true)}
             />
             <h1 className="shrink-0 font-stencil text-3xl leading-none font-extrabold tracking-[0.01em] text-ink max-[480px]:text-2xl max-[400px]:text-xl">
               {t('appTitle')}
@@ -168,7 +167,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
           />
         </div>
       </main>
-      {askingMode && <NewGameDialog onChoose={chooseMode} onCancel={() => setAskingMode(false)} />}
+      {askingNewGame && <NewGameDialog syncs={!!sync} onChoose={chooseNewGame} onCancel={() => setAskingNewGame(false)} />}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { isRoomState, newRoom, roomReducer, type RoomState } from '../src/lib/room'
+import { v } from 'convex/values'
 import { mutation, query, type QueryCtx } from './_generated/server'
 import { roomAction } from './validators'
 
@@ -16,9 +17,10 @@ export const get = query({
 
 /** Replaces the online game with a fresh one, built here: a phone never sends a whole game. */
 export const start = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const fresh = { ...newRoom(), updatedAt: Date.now() }
+  // Without the promo cards when vanilla; a phone from before the choice sends nothing and gets them.
+  args: { vanilla: v.optional(v.boolean()) },
+  handler: async (ctx, { vanilla }) => {
+    const fresh = { ...newRoom(vanilla ?? false), updatedAt: Date.now() }
     const doc = await current(ctx)
     if (doc) await ctx.db.replace('games', doc._id, fresh)
     else await ctx.db.insert('games', fresh)

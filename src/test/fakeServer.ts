@@ -54,8 +54,8 @@ export function fakeServer(initial: OnlineGame | null = null, options: { held?: 
         waiting = []
       }
     },
-    async start() {
-      fake.game = { state: newRoom(), updatedAt: Date.now() }
+    async start(vanilla) {
+      fake.game = { state: newRoom(vanilla), updatedAt: Date.now() }
       tell()
     },
     async dispatch(action: RoomAction) {

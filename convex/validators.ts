@@ -29,6 +29,8 @@ export const cardsState = v.object({
   pending: v.union(eventCard, v.null()),
   eventReturned: ids,
   history: v.array(v.object({ returned: ids, marked: ids, deck: v.union(v.number(), v.null()) })),
+  // Missing in games from before the choice, which have the promo cards.
+  vanilla: v.optional(v.boolean()),
 })
 
 const before = v.union(cardsState, v.null())
@@ -66,7 +68,7 @@ const cardsAction = v.union(
   v.object({ type: v.literal('previousTurn') }),
   v.object({ type: v.literal('resolveEvent'), picked: ids }),
   v.object({ type: v.literal('restore'), state: cardsState }),
-  v.object({ type: v.literal('newGame') }),
+  v.object({ type: v.literal('newGame'), vanilla: v.optional(v.boolean()) }),
 )
 
 export const roomAction = v.union(

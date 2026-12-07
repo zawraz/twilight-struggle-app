@@ -20,8 +20,8 @@ export interface SyncListener {
 export interface SyncServer {
   /** Starts listening, opening the connection if it is closed. Returns stop. */
   watch: (listener: SyncListener) => () => void
-  /** Replaces the online game with a fresh one; shown to watchers at once. */
-  start: () => Promise<void>
+  /** Replaces the online game with a fresh one, `vanilla` without the promo cards; shown to watchers at once. */
+  start: (vanilla: boolean) => Promise<void>
   /** Applies one action to the online game; shown to watchers at once. */
   dispatch: (action: RoomAction) => Promise<void>
 }

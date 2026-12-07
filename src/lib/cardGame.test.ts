@@ -62,6 +62,13 @@ describe('card data', () => {
     expect(cardsInPlay(7)).toHaveLength(87)
     expect(cardsInPlay(8)).toHaveLength(111)
   })
+
+  it('leaves Baghdad Pact and Martial Law out of a vanilla game', () => {
+    expect(cardsInPlay(3, true)).toHaveLength(38)
+    expect(cardsInPlay(8, true)).toHaveLength(109)
+    expect(cardsInPlay(8, true).map((c) => c.id)).not.toContain(111)
+    expect(cardsInPlay(8, true).map((c) => c.id)).not.toContain(112)
+  })
 })
 
 describe('cardsReducer', () => {
@@ -81,6 +88,21 @@ describe('cardsReducer', () => {
 
   it('starts with 23 cards in the deck', () => {
     expect(newCards().deck).toBe(23)
+  })
+
+  it('starts a vanilla game with 22 cards in the deck, and no promo card to play', () => {
+    const s = newCards(true)
+    expect(s.deck).toBe(22)
+    expect(cardsReducer(s, { type: 'newGame', vanilla: true })).toEqual(s)
+    expect(cardsReducer(s, { type: 'setCardState', id: 111, state: 'removed' })).toBe(s)
+    expect(availableIds(s)).not.toContain(111)
+  })
+
+  it('keeps the promo cards out of a vanilla game when the Late War joins', () => {
+    const s = run(next(7), newCards(true))
+    expect(s.turn).toBe(8)
+    expect(availableIds(s)).not.toContain(112)
+    expect(availableIds(s)).toHaveLength(109)
   })
 
   it('does not reshuffle while the deck can cover the deal', () => {

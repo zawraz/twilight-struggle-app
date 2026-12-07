@@ -126,6 +126,8 @@ export const en = {
     offlineHint: 'A game on this phone only',
     online: 'Online',
     onlineHint: 'One game shared by both phones. Replaces the current online game.',
+    promo: '+ Baghdad Pact and Martial Law',
+    start: 'Start',
     cancel: 'Cancel',
   },
 

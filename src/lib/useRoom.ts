@@ -17,8 +17,8 @@ export interface RoomSync {
   connected: boolean
   /** Online only: the server answered that there is no online game. */
   missing: boolean
-  /** A fresh game in this mode: online replaces the online game, offline leaves it alone. */
-  newGame: (mode: SyncMode) => void
+  /** A fresh game in this mode, `vanilla` without the promo cards: online replaces the online game, offline leaves it alone. */
+  newGame: (mode: SyncMode, vanilla: boolean) => void
   /** Replaces this phone's game with the online one, for good, and goes online. */
   join: (game: OnlineGame) => void
   /** Stops syncing, keeping the game on screen. */
@@ -121,10 +121,10 @@ export function useRoom(server: SyncServer | null): Room {
       live,
       connected,
       missing,
-      newGame: (next) => {
-        local({ target: 'replace', state: newRoom() })
+      newGame: (next, vanilla) => {
+        local({ target: 'replace', state: newRoom(vanilla) })
         setMode(next)
-        if (next === 'online') server.start().catch((error: unknown) => console.error('Could not start the online game', error))
+        if (next === 'online') server.start(vanilla).catch((error: unknown) => console.error('Could not start the online game', error))
       },
       join: (game) => {
         local({ target: 'replace', state: game.state })

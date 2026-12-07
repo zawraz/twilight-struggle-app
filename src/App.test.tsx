@@ -43,6 +43,7 @@ async function addFourOps(user: User, player: string) {
 
 async function startNewGame(user: User) {
   await user.click(within(header()).getByRole('button', { name: 'Nowa gra' }))
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t('newGameDialog.start') }))
 }
 
 afterEach(() => {
@@ -63,7 +64,7 @@ describe('a fresh install', () => {
     await user.click(screen.getByRole('tab', { name: t('tabs.cards') }))
     expect(screen.getByRole('button', { name: t('cards.nextTurn') })).toBeDisabled()
 
-    await user.click(within(header()).getByRole('button', { name: t('newGame') }))
+    await startNewGame(user)
     expect(within(header()).getByRole('button', { name: t('end') })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: t('cards.nextTurn') })).toBeEnabled()
     await user.click(screen.getByRole('tab', { name: t('tabs.log') }))
@@ -489,7 +490,7 @@ describe('header: End and New Game', () => {
     await endGame(user)
     expect(opsCount('ZSRR')).toHaveTextContent('2')
 
-    await user.click(within(header()).getByRole('button', { name: 'Nowa gra' }))
+    await startNewGame(user)
     expect(screen.queryByText('Potwierdź?')).not.toBeInTheDocument()
     await user.click(within(header()).getByRole('tab', { name: 'Dziennik' }))
     expect(opsCount('ZSRR')).toHaveTextContent('0')
@@ -509,7 +510,7 @@ describe('header: End and New Game switch tabs', () => {
     await endGame(user)
     expect(selected()).toHaveAccessibleName('Dziennik')
 
-    await user.click(within(header()).getByRole('button', { name: 'Nowa gra' }))
+    await startNewGame(user)
     expect(selected()).toHaveAccessibleName('Karty')
   })
 })

@@ -179,6 +179,10 @@ export const CARDS: readonly Card[] = (
     isPermanent,
   }))
 
+/** The promo cards, Baghdad Pact and Martial Law: a game played without them leaves them out of the deck. */
+export const PROMO_CARDS: readonly number[] = [111, 112]
+export const isPromo = (id: number): boolean => PROMO_CARDS.includes(id)
+
 /** Whether a phase's cards have joined the deck by this turn. */
 export const phaseStarted = (phase: Phase, turn: number) => turn >= PHASE_START[phase]
 

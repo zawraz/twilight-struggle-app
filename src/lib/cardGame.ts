@@ -1,4 +1,4 @@
-import { CARDS, phaseStarted, type Card } from './cards'
+import { CARDS, isPromo, phaseStarted, type Card } from './cards'
 
 /**
  * Available: in the draw deck or in either hand — the app can't tell which. In play: an event that
@@ -66,6 +66,11 @@ export interface CardsState {
   eventReturned: number[]
   /** What entering each turn after the first did, oldest first (`history[t - 2]` is turn t). */
   history: TurnEntry[]
+  /**
+   * Played without the promo cards (Baghdad Pact, Martial Law): they never enter the deck. Missing
+   * in games from before the choice, which were played with them.
+   */
+  vanilla?: boolean
 }
 
 export type CardsAction =
@@ -76,20 +81,26 @@ export type CardsAction =
   | { type: 'resolveEvent'; picked: number[] }
   /** Puts a whole earlier state back: how an event is taken back. */
   | { type: 'restore'; state: CardsState }
-  | { type: 'newGame' }
+  /** `vanilla` leaves the promo cards out; without it they are in. */
+  | { type: 'newGame'; vanilla?: boolean }
 
-export function newCards(): CardsState {
-  return { turn: FIRST_TURN, states: {}, inHand: [], deck: cardsInPlay(FIRST_TURN).length - handSize(FIRST_TURN), pending: null, eventReturned: [], history: [] }
+export function newCards(vanilla = false): CardsState {
+  const deck = cardsInPlay(FIRST_TURN, vanilla).length - handSize(FIRST_TURN)
+  return { turn: FIRST_TURN, states: {}, inHand: [], deck, pending: null, eventReturned: [], history: [], vanilla }
 }
 
 export const cardState = (state: CardsState, id: number): CardState => state.states[id] ?? 'available'
 export const isInHand = (state: CardsState, id: number): boolean => state.inHand.includes(id)
 
-/** The cards whose phase has started by this turn, in checklist order. */
-export const cardsInPlay = (turn: number): readonly Card[] => CARDS.filter((card) => phaseStarted(card.phase, turn))
+/** Whether the card is in this game at all: a vanilla game has no promo cards. */
+const inGame = (vanilla: boolean | undefined, id: number): boolean => !(vanilla && isPromo(id))
+
+/** The cards whose phase has started by this turn, in checklist order; without the promo cards in a vanilla game. */
+export const cardsInPlay = (turn: number, vanilla = false): readonly Card[] =>
+  CARDS.filter((card) => phaseStarted(card.phase, turn) && inGame(vanilla, card.id))
 
 const idsIn = (state: CardsState, wanted: CardState): number[] =>
-  cardsInPlay(state.turn)
+  cardsInPlay(state.turn, state.vanilla)
     .filter((card) => cardState(state, card.id) === wanted)
     .map((card) => card.id)
 
@@ -204,6 +215,8 @@ export function cardsReducer(state: CardsState, action: CardsAction): CardsState
   }
   switch (action.type) {
     case 'setCardState':
+      // A card left out of this game can't be played.
+      if (!inGame(state.vanilla, action.id)) return state
       // Only cards with an asterisk leave the game.
       if (action.state === 'removed' && !isPermanent(action.id)) return state
       if (action.state === 'in_play' && !staysInPlay(action.id)) return state
@@ -238,7 +251,7 @@ export function cardsReducer(state: CardsState, action: CardsAction): CardsState
     case 'restore':
       return action.state
     case 'newGame':
-      return newCards()
+      return newCards(action.vanilla ?? false)
   }
 }
 
@@ -271,6 +284,7 @@ export function isCardsState(value: unknown): value is CardsState {
     isCount(s.deck) &&
     (s.pending === null || EVENT_CARDS.includes(s.pending as number)) &&
     isIdList(s.eventReturned) &&
+    (s.vanilla === undefined || typeof s.vanilla === 'boolean') &&
     Array.isArray(s.history) &&
     s.history.length === s.turn - 1 &&
     s.history.every(isTurnEntry)
