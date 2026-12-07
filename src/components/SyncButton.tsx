@@ -41,18 +41,20 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           open ? 'border-gold bg-gold text-on-gold' : online ? 'border-gold bg-surface-sunken text-gold-text' : 'border-line bg-surface-sunken text-ink-muted'
         }`}
       >
-        <Users className="size-6" aria-hidden="true" />
+        <span className="relative">
+          <Users className="size-6" aria-hidden="true" />
+          {online && sync.connected && sync.live && (
+            <span
+              data-testid="sync-online-mark"
+              className={`absolute -right-1 -bottom-0.5 size-2.5 rounded-full bg-go ring-2 ${open ? 'ring-gold' : 'ring-surface-sunken'}`}
+              aria-hidden="true"
+            />
+          )}
+        </span>
         {online && !sync.connected && (
           <CloudOff
             data-testid="sync-offline-mark"
             className="absolute -right-1.5 -bottom-1.5 size-4 rounded-full bg-surface p-0.5 text-danger"
-            aria-hidden="true"
-          />
-        )}
-        {online && sync.connected && sync.live && (
-          <span
-            data-testid="sync-online-mark"
-            className="absolute -right-1 -bottom-1 size-3 rounded-full border-2 border-surface bg-go"
             aria-hidden="true"
           />
         )}
