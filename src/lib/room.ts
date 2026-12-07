@@ -226,8 +226,8 @@ function undoLast(state: RoomState): RoomState {
   }
 }
 
-/** What still goes once the game has ended: only starting the next one. */
-const startsNewGame = (action: RoomAction) =>
+/** What still goes once the game has ended: only starting the next one, or putting a whole game in place. */
+export const startsNewGame = (action: RoomAction) =>
   (action.target === 'game' && action.action.type === 'newGame') ||
   (action.target === 'cards' && (action.action.type === 'newGame' || action.action.type === 'restore'))
 

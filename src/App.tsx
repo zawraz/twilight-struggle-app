@@ -14,7 +14,7 @@ import { TabBar } from './components/TabBar'
 import { ToastBar } from './components/ToastBar'
 import { PLAYERS } from './lib/players'
 import { defaultServer } from './lib/convexServer'
-import { isBlank } from './lib/game'
+import { isBlank, ROLL_VALUES } from './lib/game'
 import { canUndo } from './lib/room'
 import { average, formatAverage, formatSigned, sum } from './lib/stats'
 import { useMyHand } from './lib/useMyHand'
@@ -23,10 +23,9 @@ import type { SyncServer } from './lib/syncServer'
 import { useToast } from './lib/useToast'
 import { useWakeLock } from './lib/useWakeLock'
 
-// −5…+5 without 0, highest on top.
-const SUCCESS_VALUES = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5] as const
-// 6…1, highest on top like the success wheel.
-const DIE_VALUES = [6, 5, 4, 3, 2, 1] as const
+// Highest on top on both wheels.
+const SUCCESS_VALUES = ROLL_VALUES.success
+const DIE_VALUES = ROLL_VALUES.dice
 
 const TAB_ICONS = {
   cards: <PlayingCardsFan className="size-6" aria-hidden="true" />,

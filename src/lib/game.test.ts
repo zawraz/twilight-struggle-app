@@ -56,6 +56,13 @@ describe('loadGame / saveGame', () => {
     expect(loadGame(storage)).toEqual(s)
   })
 
+  it('keeps every roll the wheels offer', () => {
+    const storage = memoryStorage()
+    const s = { ...newGame(), rolls: { success: { ussr: [5, -5], us: [1, -1] }, dice: { ussr: [1, 6], us: [3] } } }
+    saveGame(s, storage)
+    expect(loadGame(storage)).toEqual(s)
+  })
+
   it('starts with no game running when nothing is saved', () => {
     expect(loadGame(memoryStorage())).toEqual(notStarted())
   })
@@ -65,6 +72,8 @@ describe('loadGame / saveGame', () => {
     ['wrong shape', JSON.stringify({ fourOps: { ussr: 1 } })],
     ['negative count', JSON.stringify({ ...newGame(), fourOps: { ussr: -1, us: 0 } })],
     ['non-numeric roll', JSON.stringify({ ...newGame(), rolls: { success: { ussr: ['x'], us: [] }, dice: { ussr: [], us: [] } } })],
+    ['success roll of 0', JSON.stringify({ ...newGame(), rolls: { success: { ussr: [0], us: [] }, dice: { ussr: [], us: [] } } })],
+    ['die roll of 7', JSON.stringify({ ...newGame(), rolls: { success: { ussr: [], us: [] }, dice: { ussr: [], us: [7] } } })],
   ])('starts with no game running for %s', (_, raw) => {
     expect(loadGame(memoryStorage({ [STORAGE_KEY]: raw }))).toEqual(notStarted())
   })

@@ -74,8 +74,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
 export const STORAGE_KEY = 'ts-companion:game:v1'
 
+/** What a roll can be on each track: a success roll's margin, −5…+5 without 0, and a die's face. */
+export const ROLL_VALUES = {
+  success: [5, 4, 3, 2, 1, -1, -2, -3, -4, -5],
+  dice: [6, 5, 4, 3, 2, 1],
+} as const satisfies Record<Track, readonly number[]>
+
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0
-const isRollList = (v: unknown): v is number[] => Array.isArray(v) && v.every(Number.isFinite)
+const isRollList =
+  (track: Track) =>
+  (v: unknown): v is number[] =>
+    Array.isArray(v) && v.every((x) => (ROLL_VALUES[track] as readonly unknown[]).includes(x))
 const isPerPlayer = <T>(v: unknown, check: (x: unknown) => x is T): v is PerPlayer<T> =>
   typeof v === 'object' && v !== null && PLAYERS.every(({ id }) => check((v as Record<string, unknown>)[id]))
 
@@ -87,8 +96,8 @@ export function isGameState(value: unknown): value is GameState {
     isPerPlayer(s.fourOps, isCount) &&
     typeof rolls === 'object' &&
     rolls !== null &&
-    isPerPlayer(rolls.success, isRollList) &&
-    isPerPlayer(rolls.dice, isRollList) &&
+    isPerPlayer(rolls.success, isRollList('success')) &&
+    isPerPlayer(rolls.dice, isRollList('dice')) &&
     typeof s.ended === 'boolean'
   )
 }
