@@ -23,11 +23,10 @@ export function convexServer(url: string): SyncServer {
     return client
   }
 
-  function release() {
-    watchers--
+  /** Closes the connection on the next tick if nothing watches, so a remount (StrictMode, a panel reopened) keeps it. */
+  function closeIfIdle() {
     if (watchers > 0) return
-    // On the next tick, so a remount (StrictMode, a panel reopened) keeps the same connection.
-    closing = setTimeout(() => {
+    closing ??= setTimeout(() => {
       closing = null
       if (watchers > 0 || !client) return
       void client.close()
@@ -36,16 +35,16 @@ export function convexServer(url: string): SyncServer {
   }
 
   return {
-    watch({ onGame, onConnected }: SyncListener) {
+    watch(code, { onGame, onConnected }: SyncListener) {
       const c = open()
       watchers++
-      const query = c.watchQuery(api.game.get, {})
+      const query = c.watchQuery(api.game.get, { code })
       const report = () => {
         let game: OnlineGame | null | undefined
         try {
           game = query.localQueryResult()
         } catch (error) {
-          console.error('Could not read the online game', error)
+          console.error('Could not read the room', error)
           return
         }
         if (game !== undefined) onGame(game)
@@ -60,19 +59,24 @@ export function convexServer(url: string): SyncServer {
         stopped = true
         stopQuery()
         stopConnection()
-        release()
+        watchers--
+        closeIfIdle()
       }
     },
-    async start(vanilla) {
-      await open().mutation(api.game.start, { vanilla }, {
-        optimisticUpdate: (store) => store.setQuery(api.game.get, {}, { state: newRoom(vanilla), updatedAt: Date.now() }),
+    async create(vanilla) {
+      // A new room has no code until the server picks one, so nothing to show before it answers.
+      return open().mutation(api.game.create, { vanilla })
+    },
+    async restart(code, vanilla) {
+      await open().mutation(api.game.restart, { code, vanilla }, {
+        optimisticUpdate: (store) => store.setQuery(api.game.get, { code }, { state: newRoom(vanilla), updatedAt: Date.now() }),
       })
     },
-    async dispatch(action) {
-      await open().mutation(api.game.dispatch, { action }, {
+    async dispatch(code, action) {
+      await open().mutation(api.game.dispatch, { code, action }, {
         optimisticUpdate: (store) => {
-          const current = store.getQuery(api.game.get, {})
-          if (current) store.setQuery(api.game.get, {}, { state: roomReducer(current.state, action), updatedAt: Date.now() })
+          const current = store.getQuery(api.game.get, { code })
+          if (current) store.setQuery(api.game.get, { code }, { state: roomReducer(current.state, action), updatedAt: Date.now() })
         },
       })
     },

@@ -1,5 +1,5 @@
 import { NotebookText, PlayingCardsFan } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardsPanel } from './components/CardsPanel'
 import { GameAction } from './components/GameAction'
@@ -39,7 +39,7 @@ const TAB_ID = 'view'
 export default function App({ server = defaultServer }: { server?: SyncServer | null }) {
   const { t } = useTranslation()
   const tabs = TAB_IDS.map((id) => ({ id, label: t(`tabs.${id}`), icon: TAB_ICONS[id] }))
-  // Shared with the other phone while this one is online.
+  // Shared with the other phones in its room while this one is online.
   const { game, dispatch, cards, dispatchCards, moves, act, sync } = useRoom(server)
   const [askingNewGame, setAskingNewGame] = useState(false)
   const [tab, setTab] = useState<TabId>('log')
@@ -54,6 +54,15 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
     setWasEnded(game.ended)
     if (game.ended) setTab('log')
   }
+
+  // A room opened by New Game → Online: its code, to show the other player at once.
+  const openingRoom = sync?.mode === 'online' && !sync.room
+  const wasOpeningRoom = useRef(openingRoom)
+  const room = sync?.room ?? null
+  useEffect(() => {
+    if (wasOpeningRoom.current && room) showToast({ text: t('sync.opened', { code: room }) })
+    wasOpeningRoom.current = openingRoom
+  }, [openingRoom, room, showToast, t])
 
   // An ended game shows its results; with nothing recorded (a fresh install, before any game) there are none.
   const revealed = game.ended && !isBlank(game)
@@ -167,7 +176,7 @@ export default function App({ server = defaultServer }: { server?: SyncServer | 
           />
         </div>
       </main>
-      {askingNewGame && <NewGameDialog syncs={!!sync} onChoose={chooseNewGame} onCancel={() => setAskingNewGame(false)} />}
+      {askingNewGame && <NewGameDialog syncs={!!sync} room={sync?.missing ? null : room} onChoose={chooseNewGame} onCancel={() => setAskingNewGame(false)} />}
     </div>
   )
 }

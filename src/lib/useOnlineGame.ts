@@ -13,20 +13,22 @@ export type OnlineCheck =
 const CHECKING: OnlineCheck = { status: 'checking' }
 
 /**
- * Watches the online game while `enabled`: the people panel's look at it from an offline phone.
- * 'unreachable' when nothing has answered after CHECK_TIMEOUT_MS; a later answer still shows.
+ * Watches the room with this code while there is one: the people panel's look at a room before
+ * joining it. 'unreachable' when nothing has answered after CHECK_TIMEOUT_MS; a later answer still shows.
  */
-export function useOnlineGame(server: SyncServer, enabled: boolean): OnlineCheck {
-  const [check, setCheck] = useState<OnlineCheck>(CHECKING)
+export function useOnlineGame(server: SyncServer, code: string | null): OnlineCheck {
+  // With the code it is for, so a newly typed code never shows the last one's answer.
+  const [answer, setAnswer] = useState<{ code: string; check: OnlineCheck } | null>(null)
 
   useEffect(() => {
-    if (!enabled) return
+    if (!code) return
+    const setCheck = (check: OnlineCheck) => setAnswer({ code, check })
     setCheck(CHECKING)
     let answered = false
     const timer = window.setTimeout(() => {
       if (!answered) setCheck({ status: 'unreachable' })
     }, CHECK_TIMEOUT_MS)
-    const stop = server.watch({
+    const stop = server.watch(code, {
       onGame: (game) => {
         answered = true
         setCheck(game ? { status: 'found', game } : { status: 'none' })
@@ -37,7 +39,7 @@ export function useOnlineGame(server: SyncServer, enabled: boolean): OnlineCheck
       window.clearTimeout(timer)
       stop()
     }
-  }, [server, enabled])
+  }, [server, code])
 
-  return enabled ? check : CHECKING
+  return code && answer?.code === code ? answer.check : CHECKING
 }

@@ -13,11 +13,11 @@ Progress is saved in `localStorage` on every change and restored on launch, unti
 
 ## Sync
 
-Two phones can share one game through a [Convex](https://convex.dev) server, which keeps exactly one online game.
+Phones at the same table share a game through a [Convex](https://convex.dev) server, in **rooms**: each holds one online game and has a four-sign code (capital letters, digits 2–9 and `# @ & + = ? ! %`; no look-alikes such as 0/O or 1/I). No accounts: the code is the way in. Rooms with no change for 30 days are cleared by a daily cron.
 
-- **New Game → Online** replaces the online game with a fresh one and syncs this phone to it; a phone already synced resets too.
-- **New Game → Offline** starts a game on this phone alone. An offline phone never contacts the server.
-- **The people icon** in the header: on an offline phone it looks for the online game and offers to **join** it (two taps; this phone's game is replaced for good). On a synced phone it shows the connection and turns sync off, keeping the game on screen; the online game stays for the other phone, and either can rejoin later.
+- **New Game → Online** opens a new room with a fresh game and shows its code. On a phone already in a room it starts over in that room instead, so every phone in it resets.
+- **New Game → Offline** starts a game on this phone alone. An offline phone never contacts the server, except while the people panel looks up a code.
+- **The people icon** in the header: on an offline phone it takes a room's code (the last room is filled in) and offers to **join** it (two taps; this phone's game is replaced for good). In a room it shows the code to read out to the other player, the connection, and **Leave and play offline**, which keeps the game on screen, with or without a connection; the room stays for the others, and the phone can rejoin later.
 
 Without `VITE_CONVEX_URL` (tests, or a checkout with no `.env.local`) there is no sync: New Game is one tap and the people icon is hidden.
 

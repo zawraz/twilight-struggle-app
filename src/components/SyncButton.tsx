@@ -1,9 +1,10 @@
 import { CloudOff, Users, X } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OnlineGame } from '../lib/syncServer'
 import { useConfirmTap } from '../lib/useConfirmTap'
-import { useOnlineGame } from '../lib/useOnlineGame'
+import { isRoomCode, normalizeRoomCode, ROOM_CODE_LENGTH } from '../lib/roomCode'
+import { useOnlineGame, type OnlineCheck } from '../lib/useOnlineGame'
 import type { RoomSync } from '../lib/useRoom'
 import type { Toast } from '../lib/useToast'
 import { ConfirmCaption } from './ConfirmCaption'
@@ -17,8 +18,9 @@ const LABEL = 'font-condensed text-xs font-semibold uppercase tracking-[0.08em]'
 const ACTION = `flex h-10 items-center justify-center gap-1.5 rounded-counter border-2 px-3 ${LABEL}`
 
 /**
- * The people icon: whether this phone shares the online game. Offline, its panel looks for the
- * online game and offers to join it; online, it shows the connection and turns sync off.
+ * The people icon: whether this phone is in a room, sharing its game. Offline, its panel takes a
+ * room's code and offers to join it; online, it shows the code to read out across the table, the
+ * connection, and the way out to go on offline.
  * A cloud mark on the icon says an online phone has lost the server.
  */
 export function SyncButton({ sync, notify }: SyncButtonProps) {
@@ -76,10 +78,10 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
             ) : (
               <OfflineBody
                 sync={sync}
-                onJoin={(game) => {
-                  sync.join(game)
+                onJoin={(code, game) => {
+                  sync.join(code, game)
                   close()
-                  notify({ text: t('sync.joined') })
+                  notify({ text: t('sync.joined', { code }) })
                 }}
               />
             )}
@@ -92,16 +94,27 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
 
 function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) {
   const { t } = useTranslation()
-  const status = sync.missing
-    ? t('sync.missing')
-    : !sync.connected
-      ? t('sync.disconnected')
-      : !sync.live
-        ? t('sync.loading')
-        : t('sync.connected')
-  const trouble = sync.missing || !sync.connected
+  const status = !sync.room
+    ? t('sync.opening')
+    : sync.missing
+      ? t('sync.missing')
+      : !sync.connected
+        ? t('sync.disconnected')
+        : !sync.live
+          ? t('sync.loading')
+          : t('sync.connected')
+  const trouble = sync.missing || (!!sync.room && !sync.connected)
   return (
     <>
+      {sync.room && (
+        <div className="flex flex-col items-center gap-1 rounded-counter border-2 border-gold bg-surface-sunken px-3 py-2">
+          <span className={`${LABEL} text-ink-muted`}>{t('sync.roomCode')}</span>
+          <span data-testid="room-code" className="font-mono text-4xl leading-none tracking-[0.25em] text-gold-text pl-[0.25em]">
+            {sync.room}
+          </span>
+          <span className="text-center text-xs text-ink-muted">{t('sync.share')}</span>
+        </div>
+      )}
       <p role="status" className={`text-sm ${trouble ? 'text-danger' : 'text-ink-muted'}`}>
         {status}
       </p>
@@ -113,14 +126,51 @@ function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) 
 }
 
 /** Only mounted while the panel is open, so an offline phone looks at the server only then. */
-function OfflineBody({ sync, onJoin }: { sync: RoomSync; onJoin: (game: OnlineGame) => void }) {
+function OfflineBody({ sync, onJoin }: { sync: RoomSync; onJoin: (code: string, game: OnlineGame) => void }) {
   const { t } = useTranslation()
-  const check = useOnlineGame(sync.server, true)
+  const inputId = useId()
+  // The last room, ready to go back to: what a phone that lost its connection wants.
+  const [typed, setTyped] = useState(sync.lastRoom ?? '')
+  const code = normalizeRoomCode(typed)
+  const complete = code.length >= ROOM_CODE_LENGTH
+  const valid = isRoomCode(code)
+  const check = useOnlineGame(sync.server, valid ? code : null)
+  return (
+    <>
+      <label htmlFor={inputId} className={`${LABEL} text-ink-muted`}>
+        {t('sync.codeLabel')}
+      </label>
+      <input
+        id={inputId}
+        value={typed}
+        onChange={(event) => setTyped(normalizeRoomCode(event.target.value).slice(0, ROOM_CODE_LENGTH))}
+        maxLength={ROOM_CODE_LENGTH}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        enterKeyHint="go"
+        placeholder="····"
+        className="h-14 w-full rounded-counter border-2 border-line-strong bg-surface-sunken text-center font-mono text-3xl tracking-[0.25em] text-ink uppercase outline-none focus:border-gold"
+      />
+      {!complete ? (
+        <p className="text-sm text-ink-muted">{t('sync.codeHint')}</p>
+      ) : !valid ? (
+        <p role="status" className="text-sm text-danger">{t('sync.badCode')}</p>
+      ) : (
+        <RoomCheck code={code} check={check} onJoin={onJoin} />
+      )}
+    </>
+  )
+}
+
+function RoomCheck({ code, check, onJoin }: { code: string; check: OnlineCheck; onJoin: (code: string, game: OnlineGame) => void }) {
+  const { t } = useTranslation()
   switch (check.status) {
     case 'checking':
       return <p role="status" className="text-sm text-ink-muted">{t('sync.checking')}</p>
     case 'none':
-      return <p role="status" className="text-sm text-ink-muted">{t('sync.none')}</p>
+      return <p role="status" className="text-sm text-danger">{t('sync.none', { code })}</p>
     case 'unreachable':
       return <p role="status" className="text-sm text-danger">{t('sync.unreachable')}</p>
     case 'found':
@@ -128,7 +178,7 @@ function OfflineBody({ sync, onJoin }: { sync: RoomSync; onJoin: (game: OnlineGa
       if (check.game.state.game.ended) {
         return <p role="status" className="text-sm text-ink-muted">{t('sync.ended', { turn: check.game.state.cards.turn })}</p>
       }
-      return <Found game={check.game} onJoin={onJoin} />
+      return <Found game={check.game} onJoin={(game) => onJoin(code, game)} />
   }
 }
 

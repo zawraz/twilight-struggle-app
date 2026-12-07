@@ -32,7 +32,7 @@ describe('convexServer', () => {
 
   it('never asks "Leave site?": a closed client must not hold the page with unsent changes', () => {
     made.length = 0
-    const stop = convexServer('https://example.convex.cloud').watch({ onGame: () => {}, onConnected: () => {} })
+    const stop = convexServer('https://example.convex.cloud').watch('ABCD', { onGame: () => {}, onConnected: () => {} })
     stop()
     expect(made[0]?.[1]).toMatchObject({ unsavedChangesWarning: false })
   })

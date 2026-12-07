@@ -5,6 +5,8 @@ import type { SyncMode } from '../lib/useRoom'
 interface NewGameDialogProps {
   /** Whether the phone can sync: then a game is started offline or online, otherwise just started. */
   syncs: boolean
+  /** The room this phone is in: Online then starts over in it rather than opening a new one. */
+  room?: string | null
   onChoose: (vanilla: boolean, mode: SyncMode) => void
   onCancel: () => void
 }
@@ -15,7 +17,7 @@ const OPTION = 'flex flex-col items-start gap-0.5 rounded-counter border-2 borde
 const OPTION_LABEL = 'font-condensed text-base font-semibold uppercase tracking-[0.08em] text-ink'
 
 /** New Game's questions: whether to add the promo cards (vanilla unless ticked), and, on a phone that syncs, offline or online. */
-export function NewGameDialog({ syncs, onChoose, onCancel }: NewGameDialogProps) {
+export function NewGameDialog({ syncs, room = null, onChoose, onCancel }: NewGameDialogProps) {
   const { t } = useTranslation()
   const titleId = useId()
   const [promo, setPromo] = useState(false)
@@ -60,7 +62,9 @@ export function NewGameDialog({ syncs, onChoose, onCancel }: NewGameDialogProps)
           MODES.map((mode, i) => (
             <button key={mode} ref={i === 0 ? first : undefined} type="button" onClick={() => onChoose(!promo, mode)} className={OPTION}>
               <span className={OPTION_LABEL}>{t(`newGameDialog.${mode}`)}</span>
-              <span className="text-sm text-ink-muted">{t(`newGameDialog.${mode}Hint`)}</span>
+              <span className="text-sm text-ink-muted">
+                {mode === 'online' && room ? t('newGameDialog.onlineRestartHint', { code: room }) : t(`newGameDialog.${mode}Hint`)}
+              </span>
             </button>
           ))
         ) : (

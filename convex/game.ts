@@ -1,38 +1,64 @@
 import { isRoomState, newRoom, roomReducer, type RoomState } from '../src/lib/room'
+import { isRoomCode, makeRoomCode } from '../src/lib/roomCode'
 import { v } from 'convex/values'
-import { mutation, query, type QueryCtx } from './_generated/server'
+import { internal } from './_generated/api'
+import { internalMutation, mutation, query, type QueryCtx } from './_generated/server'
 import { roomAction } from './validators'
 
-/** The one online game's document, or null before anyone has started one. */
-const current = (ctx: QueryCtx) => ctx.db.query('games').unique()
+/** Rooms with no change for this long are cleared. */
+export const ROOM_TTL_MS = 30 * 24 * 60 * 60 * 1000
+/** How many old rooms one cleanup run deletes before handing over to the next. */
+const CLEANUP_BATCH = 100
+/** Tries at a free code before giving up: with ~2.3 million codes, only a full server misses. */
+const CODE_TRIES = 20
 
-/** The online game and when it last changed, or null when there is none. */
+/** The room with this code, or null. */
+const byCode = (ctx: QueryCtx, code: string) =>
+  ctx.db
+    .query('gameRooms')
+    .withIndex('by_code', (q) => q.eq('code', code))
+    .unique()
+
+/** The room's game and when it last changed, or null when there is no room with that code. */
 export const get = query({
-  args: {},
-  handler: async (ctx): Promise<{ state: RoomState; updatedAt: number } | null> => {
-    const doc = await current(ctx)
+  args: { code: v.string() },
+  handler: async (ctx, { code }): Promise<{ state: RoomState; updatedAt: number } | null> => {
+    if (!isRoomCode(code)) return null
+    const doc = await byCode(ctx, code)
     return doc && { state: { game: doc.game, cards: doc.cards, moves: doc.moves }, updatedAt: doc.updatedAt }
   },
 })
 
-/** Replaces the online game with a fresh one, built here: a phone never sends a whole game. */
-export const start = mutation({
-  // Without the promo cards when vanilla; a phone from before the choice sends nothing and gets them.
-  args: { vanilla: v.optional(v.boolean()) },
-  handler: async (ctx, { vanilla }) => {
-    const fresh = { ...newRoom(vanilla ?? false), updatedAt: Date.now() }
-    const doc = await current(ctx)
-    if (doc) await ctx.db.replace('games', doc._id, fresh)
-    else await ctx.db.insert('games', fresh)
+/** Opens a new room with a fresh game, built here: a phone never sends a whole game. Returns its code. */
+export const create = mutation({
+  args: { vanilla: v.boolean() },
+  handler: async (ctx, { vanilla }): Promise<string> => {
+    for (let i = 0; i < CODE_TRIES; i++) {
+      const code = makeRoomCode()
+      if (await byCode(ctx, code)) continue
+      await ctx.db.insert('gameRooms', { code, ...newRoom(vanilla), updatedAt: Date.now() })
+      return code
+    }
+    throw new Error('No free room code')
   },
 })
 
-/** Applies one action to the online game. Actions run one at a time, so taps on two phones never clash. */
+/** Starts a fresh game in a room: every phone in it resets. */
+export const restart = mutation({
+  args: { code: v.string(), vanilla: v.boolean() },
+  handler: async (ctx, { code, vanilla }) => {
+    const doc = await byCode(ctx, code)
+    if (!doc) throw new Error('No such room')
+    await ctx.db.patch('gameRooms', doc._id, { ...newRoom(vanilla), updatedAt: Date.now() })
+  },
+})
+
+/** Applies one action to a room's game. Actions run one at a time, so taps on two phones never clash. */
 export const dispatch = mutation({
-  args: { action: roomAction },
-  handler: async (ctx, { action }) => {
-    const doc = await current(ctx)
-    if (!doc) throw new Error('No online game')
+  args: { code: v.string(), action: roomAction },
+  handler: async (ctx, { code, action }) => {
+    const doc = await byCode(ctx, code)
+    if (!doc) throw new Error('No such room')
     let next: RoomState
     try {
       next = roomReducer({ game: doc.game, cards: doc.cards, moves: doc.moves }, action)
@@ -41,6 +67,19 @@ export const dispatch = mutation({
     }
     // The validators check shapes; the app's own check also knows the cards and the turns.
     if (!isRoomState(next)) throw new Error('Invalid action')
-    await ctx.db.patch('games', doc._id, { game: next.game, cards: next.cards, moves: next.moves, updatedAt: Date.now() })
+    await ctx.db.patch('gameRooms', doc._id, { game: next.game, cards: next.cards, moves: next.moves, updatedAt: Date.now() })
+  },
+})
+
+/** Deletes rooms left alone for ROOM_TTL_MS, a batch at a time. */
+export const clearOldRooms = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const old = await ctx.db
+      .query('gameRooms')
+      .withIndex('by_updatedAt', (q) => q.lt('updatedAt', Date.now() - ROOM_TTL_MS))
+      .take(CLEANUP_BATCH)
+    for (const doc of old) await ctx.db.delete('gameRooms', doc._id)
+    if (old.length === CLEANUP_BATCH) await ctx.scheduler.runAfter(0, internal.game.clearOldRooms, {})
   },
 })
