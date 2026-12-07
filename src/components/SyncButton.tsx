@@ -21,12 +21,14 @@ const ACTION = `flex h-10 items-center justify-center gap-1.5 rounded-counter bo
  * The people icon: whether this phone is in a room, sharing its game. Offline, its panel takes a
  * room's code and offers to join it; online, it shows the code to read out across the table, the
  * connection, and the way out to go on offline.
- * A green dot on the icon says the phone is in a room and connected; a cloud mark, that it has lost the server.
+ * A green icon says the phone is in a room and connected; a cloud mark, that it has lost the server.
  */
 export function SyncButton({ sync, notify }: SyncButtonProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const online = sync.mode === 'online'
+  // In a room and connected: the icon turns green.
+  const live = online && sync.connected && sync.live
   const close = () => setOpen(false)
 
   return (
@@ -41,16 +43,12 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           open ? 'border-gold bg-gold text-on-gold' : online ? 'border-gold bg-surface-sunken text-gold-text' : 'border-line bg-surface-sunken text-ink-muted'
         }`}
       >
-        <span className="relative">
-          <Users className="size-6" aria-hidden="true" />
-          {online && sync.connected && sync.live && (
-            <span
-              data-testid="sync-online-mark"
-              className={`absolute -right-2 -bottom-1.5 size-2.5 rounded-full bg-go ring-2 ${open ? 'ring-gold' : 'ring-surface-sunken'}`}
-              aria-hidden="true"
-            />
-          )}
-        </span>
+        <Users
+          data-testid="sync-icon"
+          data-live={live}
+          className={`size-6 ${live && !open ? 'text-go' : ''}`}
+          aria-hidden="true"
+        />
         {online && !sync.connected && (
           <CloudOff
             data-testid="sync-offline-mark"
