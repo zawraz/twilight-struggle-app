@@ -69,6 +69,11 @@ export const en = {
     phases: { early: 'Early', mid: 'Mid', late: 'Late' },
     filters: 'Filters',
     showHand: 'Show cards in hand',
+    sections: {
+      filters: 'Filters',
+      view: 'View',
+      settings: 'Settings',
+    },
     filterGroups: {
       player: 'Side',
       phase: 'War',

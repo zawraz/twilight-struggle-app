@@ -452,102 +452,111 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
           </div>
         </div>
         {filtersShown && pending === null && (
-          <div className="grid gap-1.5 border-t border-line pt-2">
-            {/* First, above the filters: it changes every text. Each language named in itself, so it can be found from the other one. */}
-            <ChipGroup label={t('language.label')}>
-              {LANGUAGES.map((lng) => (
-                <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
-                  {t(`language.${lng}Short`)}
-                </Chip>
-              ))}
-            </ChipGroup>
-            <ChipGroup label={t('cards.filterGroups.player')}>
-              {CARD_SIDES.map((side) => (
-                <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
-                  <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{t(`cards.sides.${side}`)}</span>
-                </Chip>
-              ))}
-            </ChipGroup>
-            {startedPhases.length > 1 && (
-              <ChipGroup label={t('cards.filterGroups.phase')}>
-                {startedPhases.map((phase) => (
-                  <Chip key={phase} pressed={filters.phase.includes(phase)} onClick={() => toggle('phase', phase)}>
-                    {t(`cards.phases.${phase}`)}
+          <div className="grid gap-3 border-t border-line pt-2">
+            {/* What the list shows: each chip narrows it, and Clear takes them all off at once. */}
+            <PanelSection
+              label={t('cards.sections.filters')}
+              action={activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
+            >
+              <ChipGroup label={t('cards.filterGroups.player')}>
+                {CARD_SIDES.map((side) => (
+                  <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
+                    <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{t(`cards.sides.${side}`)}</span>
                   </Chip>
                 ))}
               </ChipGroup>
-            )}
-            <ChipGroup label={t('cards.filterGroups.state')}>
-              {CARD_STATES.map((state) => (
-                <Chip key={state} pressed={filters.state.includes(state)} onClick={() => toggle('state', state)}>
-                  {STATE_CHIP_ICON[state]}
-                  <span className="sr-only">{t(`cards.states.${state}`)}</span>
-                  {state === 'available' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play' && (
-                    <Pin
-                      className={`size-3.5 ${filters.state.includes(state) ? '' : 'text-go'}`}
-                      strokeWidth={2.5}
-                      aria-label={t('cards.withShuttle')}
-                      role="img"
-                    />
-                  )}
+              {startedPhases.length > 1 && (
+                <ChipGroup label={t('cards.filterGroups.phase')}>
+                  {startedPhases.map((phase) => (
+                    <Chip key={phase} pressed={filters.phase.includes(phase)} onClick={() => toggle('phase', phase)}>
+                      {t(`cards.phases.${phase}`)}
+                    </Chip>
+                  ))}
+                </ChipGroup>
+              )}
+              <ChipGroup label={t('cards.filterGroups.state')}>
+                {CARD_STATES.map((state) => (
+                  <Chip key={state} pressed={filters.state.includes(state)} onClick={() => toggle('state', state)}>
+                    {STATE_CHIP_ICON[state]}
+                    <span className="sr-only">{t(`cards.states.${state}`)}</span>
+                    {state === 'available' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play' && (
+                      <Pin
+                        className={`size-3.5 ${filters.state.includes(state) ? '' : 'text-go'}`}
+                        strokeWidth={2.5}
+                        aria-label={t('cards.withShuttle')}
+                        role="img"
+                      />
+                    )}
+                  </Chip>
+                ))}
+              </ChipGroup>
+            </PanelSection>
+            {/* How the list is laid out. */}
+            <PanelSection label={t('cards.sections.view')}>
+              <ChipGroup label={t('cards.filterGroups.screen')}>
+                <Chip pressed={!multiScreen} onClick={() => setMultiScreen(false)} label={t('cards.singleScreen')}>
+                  <Square className="size-4" aria-hidden="true" />
+                  {t('cards.singleScreenShort')}
                 </Chip>
-              ))}
-            </ChipGroup>
-            <ChipGroup label={t('cards.filterGroups.screen')}>
-              <Chip pressed={!multiScreen} onClick={() => setMultiScreen(false)} label={t('cards.singleScreen')}>
-                <Square className="size-4" aria-hidden="true" />
-                {t('cards.singleScreenShort')}
-              </Chip>
-              <Chip pressed={multiScreen} onClick={() => setMultiScreen(true)} label={t('cards.multiScreen')}>
-                <PanelBottom className="size-4" aria-hidden="true" />
-                {t('cards.multiScreenShort')}
-              </Chip>
-            </ChipGroup>
-            {multiScreen && (
-              <ChipGroup label={t('cards.filterGroups.swipe')}>
-                <Chip pressed={!swipeScreens} onClick={() => setSwipeScreens(false)} label={t('cards.swipeCards')}>
-                  {t('cards.swipeCardsShort')}
-                </Chip>
-                <Chip pressed={swipeScreens} onClick={() => setSwipeScreens(true)} label={t('cards.swipeScreens')}>
-                  {t('cards.swipeScreensShort')}
+                <Chip pressed={multiScreen} onClick={() => setMultiScreen(true)} label={t('cards.multiScreen')}>
+                  <PanelBottom className="size-4" aria-hidden="true" />
+                  {t('cards.multiScreenShort')}
                 </Chip>
               </ChipGroup>
-            )}
-            <ChipGroup label={t('cards.filterGroups.hold')}>
-              <Chip pressed={shortHold === 'theirs'} onClick={() => setShortHold('theirs')} label={t('cards.shortHoldTheirs')}>
-                <Hand className={`size-4 ${shortHold === 'theirs' ? '' : 'text-gold-text'}`} aria-hidden="true" />
-                {t('cards.shortHoldTheirsShort')}
-              </Chip>
-              <Chip pressed={shortHold === 'mine'} onClick={() => setShortHold('mine')} label={t('cards.shortHoldMine')}>
-                <Hand className="size-4" aria-hidden="true" />
-                {t('cards.shortHoldMineShort')}
-              </Chip>
-            </ChipGroup>
-            <ChipGroup label={t('cards.filterGroups.sound')}>
-              <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={t('cards.sound')}>
-                {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-                {t('cards.soundShort')}
-              </Chip>
-            </ChipGroup>
-            {/* Two screens put the played cards on their own already, leaving the order nothing to show. */}
-            {!multiScreen ? (
-              <ChipGroup label={t('cards.filterGroups.order')}>
-                <Chip pressed={playedLast} onClick={() => setPlayedLast((s) => !s)} label={t('cards.playedLast')}>
-                  <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
-                  {t('cards.playedLastShort')}
-                </Chip>
-                {activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
+              {multiScreen && (
+                <ChipGroup label={t('cards.filterGroups.swipe')}>
+                  <Chip pressed={!swipeScreens} onClick={() => setSwipeScreens(false)} label={t('cards.swipeCards')}>
+                    {t('cards.swipeCardsShort')}
+                  </Chip>
+                  <Chip pressed={swipeScreens} onClick={() => setSwipeScreens(true)} label={t('cards.swipeScreens')}>
+                    {t('cards.swipeScreensShort')}
+                  </Chip>
+                </ChipGroup>
+              )}
+              {/* Two screens put the played cards on their own already, leaving the order nothing to show. */}
+              {!multiScreen ? (
+                <ChipGroup label={t('cards.filterGroups.order')}>
+                  <Chip pressed={playedLast} onClick={() => setPlayedLast((s) => !s)} label={t('cards.playedLast')}>
+                    <ArrowDownWideNarrow className="size-4" aria-hidden="true" />
+                    {t('cards.playedLastShort')}
+                  </Chip>
+                </ChipGroup>
+              ) : (
+                // The played cards' own screen already sets them apart, so their dimming can go.
+                <ChipGroup label={t('cards.filterGroups.look')}>
+                  <Chip pressed={dimPlayed} onClick={() => setDimPlayed((s) => !s)} label={t('cards.dimPlayed')}>
+                    <SunDim className="size-4" aria-hidden="true" />
+                    {t('cards.dimPlayedShort')}
+                  </Chip>
+                </ChipGroup>
+              )}
+            </PanelSection>
+            {/* The app's own settings, whatever the list shows. Each language named in itself, so it can be found from the other one. */}
+            <PanelSection label={t('cards.sections.settings')}>
+              <ChipGroup label={t('language.label')}>
+                {LANGUAGES.map((lng) => (
+                  <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
+                    {t(`language.${lng}Short`)}
+                  </Chip>
+                ))}
               </ChipGroup>
-            ) : (
-              // The played cards' own screen already sets them apart, so their dimming can go.
-              <ChipGroup label={t('cards.filterGroups.look')}>
-                <Chip pressed={dimPlayed} onClick={() => setDimPlayed((s) => !s)} label={t('cards.dimPlayed')}>
-                  <SunDim className="size-4" aria-hidden="true" />
-                  {t('cards.dimPlayedShort')}
+              <ChipGroup label={t('cards.filterGroups.hold')}>
+                <Chip pressed={shortHold === 'theirs'} onClick={() => setShortHold('theirs')} label={t('cards.shortHoldTheirs')}>
+                  <Hand className={`size-4 ${shortHold === 'theirs' ? '' : 'text-gold-text'}`} aria-hidden="true" />
+                  {t('cards.shortHoldTheirsShort')}
                 </Chip>
-                {activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
+                <Chip pressed={shortHold === 'mine'} onClick={() => setShortHold('mine')} label={t('cards.shortHoldMine')}>
+                  <Hand className="size-4" aria-hidden="true" />
+                  {t('cards.shortHoldMineShort')}
+                </Chip>
               </ChipGroup>
-            )}
+              <ChipGroup label={t('cards.filterGroups.sound')}>
+                <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={t('cards.sound')}>
+                  {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+                  {t('cards.soundShort')}
+                </Chip>
+              </ChipGroup>
+            </PanelSection>
           </div>
         )}
       </section>
@@ -662,6 +671,20 @@ function HandButton({
     >
       <Hand className="size-4" aria-hidden="true" />
     </button>
+  )
+}
+
+/** One category of the filter panel: a heading, with room on its right for an action, over its rows of chips. */
+function PanelSection({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={label} className="grid gap-1.5">
+      <div className="flex min-h-5 items-center gap-2">
+        <h3 className="font-stencil text-xs leading-none font-extrabold uppercase tracking-[0.08em] text-gold-text">{label}</h3>
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        {action}
+      </div>
+      {children}
+    </section>
   )
 }
 

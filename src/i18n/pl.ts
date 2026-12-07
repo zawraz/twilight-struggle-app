@@ -78,6 +78,11 @@ export const pl = {
     phases: { early: 'Początek', mid: 'Apogeum', late: 'Schyłek' },
     filters: 'Filtry',
     showHand: 'Pokaż karty na ręce',
+    sections: {
+      filters: 'Filtry',
+      view: 'Widok',
+      settings: 'Ustawienia',
+    },
     filterGroups: {
       player: 'Strona',
       phase: 'Faza',
