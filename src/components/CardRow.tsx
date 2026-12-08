@@ -17,6 +17,11 @@ export const SLOP_PX = 8
 export const LONG_PRESS_MS = 500
 /** Held on this long, an unmarked card is marked as in this player's hand instead; a marked one loses its mark. */
 export const MINE_PRESS_MS = 1500
+/**
+ * How long each buzz of a hold lasts. Many Android vibration motors can't be felt below ~30 ms, so a
+ * shorter pulse silently does nothing on them.
+ */
+export const BUZZ_MS = 40
 
 interface CardRowProps {
   card: Card
@@ -131,7 +136,7 @@ export function CardRow({
         window.setTimeout(() => {
           gesture.current = null
           swallowClick.current = true
-          navigator.vibrate?.(10)
+          navigator.vibrate?.(BUZZ_MS)
           onToggle()
         }, LONG_PRESS_MS),
       ]
@@ -143,7 +148,7 @@ export function CardRow({
         current === null ? [shortHold, shortHold === 'mine' ? 'theirs' : 'mine'] : [current === 'mine' ? 'theirs' : 'mine', 'clear']
       const reach = (target: Whose | 'clear') => () => {
         swallowClick.current = true
-        navigator.vibrate?.(10)
+        navigator.vibrate?.(BUZZ_MS)
         setMarking(target)
       }
       longPress.current = [
