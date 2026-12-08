@@ -10,13 +10,13 @@ export const DECOLONIZATION = 30
 export const TRUMAN_DOCTRINE = 19
 export const NUCLEAR_TEST_BAN = 34
 export const OLYMPIC_GAMES = 20
-export const KOREAN_WAR = 11
+export const ARAB_ISRAELI_WAR = 13
 export const DE_GAULLE = 17
 export const SOCIALIST_GOVERNMENTS = 7
 export { CIA_CREATED }
 
-/** Korean War succeeds on 4–6 and the USSR rolls a 5: three faces would have failed. */
-export const KOREAN_WAR_ROLL = 3
+/** Arab-Israeli War succeeds on 4–6, less 1 as the US controls Israel: so on 5–6. The USSR rolls a 6: four faces would have failed. */
+export const ARAB_ISRAELI_WAR_ROLL = 4
 
 type Play = [id: number, state: CardState, by?: PlayerId]
 const D = 'discarded'
@@ -32,7 +32,7 @@ const TURN_1: Play[] = [
   [TRUMAN_DOCTRINE, R],
   [NUCLEAR_TEST_BAN, D, 'ussr'],
   [OLYMPIC_GAMES, D],
-  [KOREAN_WAR, R],
+  [ARAB_ISRAELI_WAR, D],
   [3, D],
   [12, R],
   [15, R],
@@ -56,7 +56,7 @@ const TURN_2: Play[] = [
   [23, R, 'us'],
   [5, D],
   [10, R],
-  [13, D],
+  [11, R],
   [24, D],
 ]
 

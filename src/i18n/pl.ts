@@ -291,19 +291,19 @@ export const pl = {
       earlierClose: 'Ruchy przed nim, od najnowszego, żeby obaj gracze mogli sprawdzić, co wpisano. Dotknij jeszcze raz, żeby je schować.',
       footerPlayed: 'Lista jest podzielona na dwa ekrany. Dotknij prawej zakładki, żeby zobaczyć karty odrzucone i usunięte.',
       footerBack: 'Dotknij lewej zakładki, żeby wrócić do kart dostępnych.',
-      koreanWar: 'Runda akcji 2: ZSRR zagrywa kartę {{card}} jako wydarzenie, które ją usuwa: przesuń ją w prawo.',
+      arabIsraeliWar: 'Runda akcji 2: ZSRR zagrywa kartę {{card}} jako wydarzenie. Nie ma gwiazdki, więc karta trafia na stos kart odrzuconych: przesuń ją w lewo.',
       logTab: '{{card}} wymaga rzutu kością, który zapisuje się w Dzienniku: dotknij go.',
-      spin: '{{card}} udaje się na 4–6, a ZSRR wyrzucił 5. Trzy ścianki dałyby porażkę, więc sukces jest wart +3. Przekręć koło na +3.',
+      spin: '{{card}} udaje się na 4–6, minus 1, bo USA kontroluje Izrael: czyli na 5–6. ZSRR wyrzucił 6. Cztery ścianki dałyby porażkę, więc sukces jest wart +4. Przekręć koło na +4.',
       confirmRoll: 'Zapisz go dla ZSRR: dotknij czerwonego znacznika.',
       rollSum:
-        'Gdyby rzut się nie udał, wpisalibyście −3: minus jeden za każdą ściankę, która dałaby sukces. Liczone w ten sposób rzuty wychodzą w ciągu gry średnio na 0, więc suma każdej strony pokazuje, ile miała szczęścia. Sumy są ukryte do końca gry.',
+        'Gdyby rzut się nie udał, wpisalibyście −2: minus jeden za każdą ściankę, która dałaby sukces. Liczone w ten sposób rzuty wychodzą w ciągu gry średnio na 0, więc suma każdej strony pokazuje, ile miała szczęścia. Sumy są ukryte do końca gry.',
       fourOps: 'Karty za 4 PO zagrane przez każdą ze stron. ZSRR ma 1, za kartę {{card}}: policzyła się sama. + i − poprawiają licznik ręcznie.',
       openSheet: 'Planujesz wywieranie presji? Dotknij Wywieranie presji.',
       sheetSwipe:
         'Szanse na usunięcie co najmniej tylu wpływów, według PO karty. Każda zakładka to łączny modyfikator: przesuń tabelę w lewo, żeby zobaczyć następną.',
       sheetClose: 'Przeciągnij arkusz w dół, żeby go zamknąć.',
       turnTwo:
-        'Przewijamy do końca tury 2. W każdej turze zagrywa się 14 kart: 2 nagłówki i 12 rund akcji. Z 38 kart Początku wojny zostaje 10: 8 w talii i po jednej karcie, którą zachował każdy z graczy. Dlatego tura 3 prawie zawsze zaczyna się od przetasowania.',
+        'Przewijamy do końca tury 2: zagrano 28 z 38 kart Początku wojny, więc zostaje 10: 8 w talii i po jednej karcie, którą zachował każdy z graczy. Aplikacja liczy karty faktycznie zagrane w każdej turze, więc wie, ile kart rozdaje się na początku następnej.',
       nextTurn: 'Dotknij strzałki, żeby zacząć turę 3.',
       reshuffled:
         '10 kart to za mało, żeby rozdać 16, więc stos kart odrzuconych przetasowano w nową talię. 10 kart, które zostały, rozdano wcześniej: każda ma złotą dłoń, bo jest na ręce jednego z graczy.',
@@ -327,7 +327,7 @@ export const pl = {
       openPanel: 'Dotknij przycisku z ludźmi.',
       panelCode: 'Przeczytaj ten kod drugiemu graczowi: wpisze go w tym samym panelu na swoim telefonie.',
       join: 'Teraz ten telefon gra za drugi. Tam ten sam panel przyjmuje kod: tu jest już wpisany, a pokój znaleziony. Dotknij Dołącz, a potem jeszcze raz, żeby potwierdzić: gra na tym telefonie zostanie zastąpiona.',
-      finish: 'To wszystko! Oba telefony mają teraz jedną wspólną grę i każdy ruch widać na obu. Dotknij Koniec, żeby wrócić do swojej gry.',
+      finish: 'To wszystko! Oba telefony mają teraz jedną wspólną grę i każdy ruch widać na obu. Tylko dłonie zaznaczone przez Ciebie zostają na Twoim telefonie: drugi gracz ich nie widzi. Dotknij Koniec, żeby wrócić do swojej gry.',
     },
   },
 }

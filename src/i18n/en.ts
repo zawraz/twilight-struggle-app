@@ -266,19 +266,19 @@ export const en = {
       earlierClose: 'The moves before it, newest first, so both players can check what was entered. Tap again to hide them.',
       footerPlayed: 'The list is split over two screens. Tap the right tab to see the discarded and removed cards.',
       footerBack: 'Tap the left tab to go back to the available cards.',
-      koreanWar: 'Action round 2: the USSR plays {{card}} as its event, which removes it: swipe it to the right.',
+      arabIsraeliWar: 'Action round 2: the USSR plays {{card}} as its event. It has no asterisk, so the card is discarded: swipe it to the left.',
       logTab: '{{card}} takes a die roll, which goes in the Log tab: tap it.',
-      spin: '{{card}} succeeds on 4–6, and the USSR rolled a 5. Three faces would have failed, so the success is worth +3. Spin the wheel to +3.',
+      spin: '{{card}} succeeds on 4–6, less 1 as the US controls Israel: so on 5–6. The USSR rolled a 6. Four faces would have failed, so the success is worth +4. Spin the wheel to +4.',
       confirmRoll: 'Log it for the USSR: tap the red check mark.',
       rollSum:
-        'Had the roll failed, you would log −3: minus one for each face that would have succeeded. Scored like this, rolls average 0 over a game, so each side’s sum shows how lucky it was. The sums stay hidden until the game ends.',
+        'Had the roll failed, you would log −2: minus one for each face that would have succeeded. Scored like this, rolls average 0 over a game, so each side’s sum shows how lucky it was. The sums stay hidden until the game ends.',
       fourOps: 'The 4 Ops cards each side has played. The USSR has 1, from {{card}}: it was counted for you. + and − fix the count by hand.',
       openSheet: 'Planning a realignment? Tap Realignment.',
       sheetSwipe:
         'The chances of removing at least that much influence, by the card’s Ops. Each tab is a net modifier: swipe the table to the left for the next one.',
       sheetClose: 'Drag the sheet down to close it.',
       turnTwo:
-        'Fast-forward to the end of turn 2. Each turn plays 14 cards: 2 headlines and 12 action rounds. That leaves 10 of the 38 Early War cards: 8 in the deck, and the one card each player kept. So turn 3 nearly always begins with a reshuffle.',
+        'Fast-forward to the end of turn 2: 28 of the 38 Early War cards have been played, leaving 10: 8 in the deck, and the one card each player kept. The app counts the cards actually played each turn, so it knows how many cards are dealt when the next turn begins.',
       nextTurn: 'Tap the arrow to start turn 3.',
       reshuffled:
         '10 cards are too few to deal 16, so the discard pile was shuffled into a new deck. The 10 cards that were left were dealt before that: each shows a gold hand, as it is in one player’s hand or the other’s.',
@@ -303,7 +303,7 @@ export const en = {
       openPanel: 'Tap the people button.',
       panelCode: 'Read this code out to the other player: they type it in the same panel on their phone.',
       join: 'Now this phone plays the other one. There the same panel takes the code: here it is filled in, and the room is found. Tap Join, then tap again to confirm: the game on that phone is replaced.',
-      finish: 'That’s all! Both phones now share one game, and every move shows on both. Tap Finish to go back to your own game.',
+      finish: 'That’s all! Both phones now share one game, and every move shows on both. Only the hands you mark yourself stay on your phone: the other player does not see them. Tap Finish to go back to your own game.',
     },
   },
 }
