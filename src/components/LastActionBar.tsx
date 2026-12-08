@@ -125,8 +125,8 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
     else if (last.type === 'card' && last.state !== 'available') playMoveSound('discard', storage)
     // Only a new flash sounds, not a re-render showing the same move.
   }, [flashes])
-  // A tap on the strip shows the moves before the last one too, until it is tapped again.
-  const [expanded, setExpanded] = useState(false)
+  // The moves before the last one show under it, until a tap on the strip hides them.
+  const [expanded, setExpanded] = useState(true)
   const earlier = moves.slice(0, -1).reverse()
   return (
     // Keyed by the flash count, so each new move mounts the bar afresh and its flash runs again.

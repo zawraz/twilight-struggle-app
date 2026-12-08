@@ -37,7 +37,7 @@ describe('LastActionBar', () => {
     expect(bar()).toBe(flashed) // not mounted afresh: no second flash
   })
 
-  it('opens on a tap to show the last three moves, newest first, and stays open until tapped again', () => {
+  it('shows the last three moves, newest first, from the start, and stays open until tapped', () => {
     const game = newGame()
     const roll: Move = { type: 'roll', track: 'dice', player: 'us', value: 4, armed: true }
     const played: Move = { type: 'card', id: 1, state: 'discarded', by: null, before: null }
@@ -47,8 +47,6 @@ describe('LastActionBar', () => {
     const toggle = () => screen.getByRole('button', { name: `${t('cards.lastAction')}:` })
 
     const { rerender } = render(<LastActionBar moves={[roll, played, removed]} game={game} {...props} />)
-    expect(list()).not.toBeInTheDocument()
-    fireEvent.click(toggle())
     expect(toggle()).toHaveAttribute('aria-expanded', 'true')
     const items = within(list()!).getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))
     expect(items).toEqual([describeLast(played), describeLast(roll)])
@@ -60,7 +58,10 @@ describe('LastActionBar', () => {
     expect(list()).toBeInTheDocument() // undo leaves it open
 
     fireEvent.click(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     expect(list()).not.toBeInTheDocument()
+    fireEvent.click(toggle())
+    expect(list()).toBeInTheDocument()
   })
 
   it('sounds once per new move: a roll, a discard, a removal, a new turn, nothing for a card put back', () => {

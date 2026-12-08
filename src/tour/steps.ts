@@ -145,15 +145,6 @@ export const STEPS: readonly Step[] = [
     done: (ctx) => state(ctx, OLYMPIC_GAMES) === 'available',
   },
   {
-    id: 'earlierOpen',
-    section: 'cards',
-    target: '[data-tour="last-move"]',
-    point: '[data-tour="last-move"] h2 button',
-    gesture: 'tap',
-    guard: true,
-    done: earlierShown,
-  },
-  {
     id: 'earlierClose',
     section: 'cards',
     target: '[data-tour="last-move"]',
@@ -161,6 +152,15 @@ export const STEPS: readonly Step[] = [
     gesture: 'tap',
     guard: true,
     done: () => !earlierShown(),
+  },
+  {
+    id: 'earlierOpen',
+    section: 'cards',
+    target: '[data-tour="last-move"]',
+    point: '[data-tour="last-move"] h2 button',
+    gesture: 'tap',
+    guard: true,
+    done: earlierShown,
   },
   {
     id: 'footerPlayed',
