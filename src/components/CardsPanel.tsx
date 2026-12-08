@@ -458,42 +458,20 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         </div>
         {filtersShown && pending === null && (
           <div className="grid gap-3 border-t border-line pt-2">
-            {/* What the list shows: each chip narrows it, and Clear takes them all off at once. */}
-            <PanelSection
-              label={t('cards.sections.filters')}
-              action={activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
-            >
-              <ChipGroup label={t('cards.filterGroups.player')}>
-                {CARD_SIDES.map((side) => (
-                  <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
-                    <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{t(`cards.sides.${side}`)}</span>
+            {/* The app's own settings, whatever the list shows. Each language named in itself, so it can be found from the other one. */}
+            <PanelSection label={t('cards.sections.settings')}>
+              <ChipGroup label={t('language.label')}>
+                {LANGUAGES.map((lng) => (
+                  <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
+                    {t(`language.${lng}Short`)}
                   </Chip>
                 ))}
               </ChipGroup>
-              {startedPhases.length > 1 && (
-                <ChipGroup label={t('cards.filterGroups.phase')}>
-                  {startedPhases.map((phase) => (
-                    <Chip key={phase} pressed={filters.phase.includes(phase)} onClick={() => toggle('phase', phase)}>
-                      {t(`cards.phases.${phase}`)}
-                    </Chip>
-                  ))}
-                </ChipGroup>
-              )}
-              <ChipGroup label={t('cards.filterGroups.state')}>
-                {CARD_STATES.map((state) => (
-                  <Chip key={state} pressed={filters.state.includes(state)} onClick={() => toggle('state', state)}>
-                    {STATE_CHIP_ICON[state]}
-                    <span className="sr-only">{t(`cards.states.${state}`)}</span>
-                    {state === 'available' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play' && (
-                      <Pin
-                        className={`size-3.5 ${filters.state.includes(state) ? '' : 'text-go'}`}
-                        strokeWidth={2.5}
-                        aria-label={t('cards.withShuttle')}
-                        role="img"
-                      />
-                    )}
-                  </Chip>
-                ))}
+              <ChipGroup label={t('cards.filterGroups.sound')}>
+                <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={t('cards.sound')}>
+                  {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+                  {t('cards.soundShort')}
+                </Chip>
               </ChipGroup>
             </PanelSection>
             {/* How the list is laid out. */}
@@ -535,16 +513,6 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
                   </Chip>
                 </ChipGroup>
               )}
-            </PanelSection>
-            {/* The app's own settings, whatever the list shows. Each language named in itself, so it can be found from the other one. */}
-            <PanelSection label={t('cards.sections.settings')}>
-              <ChipGroup label={t('language.label')}>
-                {LANGUAGES.map((lng) => (
-                  <Chip key={lng} pressed={language === lng} onClick={() => setLanguage(lng)} label={t(`language.${lng}`)}>
-                    {t(`language.${lng}Short`)}
-                  </Chip>
-                ))}
-              </ChipGroup>
               <ChipGroup label={t('cards.filterGroups.hold')}>
                 <Chip pressed={shortHold === 'theirs'} onClick={() => setShortHold('theirs')} label={t('cards.shortHoldTheirs')}>
                   <Hand className={`size-4 ${shortHold === 'theirs' ? '' : 'text-gold-text'}`} aria-hidden="true" />
@@ -555,11 +523,43 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
                   {t('cards.shortHoldMineShort')}
                 </Chip>
               </ChipGroup>
-              <ChipGroup label={t('cards.filterGroups.sound')}>
-                <Chip pressed={sound} onClick={() => setSound((s) => !s)} label={t('cards.sound')}>
-                  {sound ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-                  {t('cards.soundShort')}
-                </Chip>
+            </PanelSection>
+            {/* What the list shows: each chip narrows it, and Clear takes them all off at once. */}
+            <PanelSection
+              label={t('cards.sections.filters')}
+              action={activeFilters > 0 && <ClearFilters onClick={() => setFilters(NO_FILTERS)} />}
+            >
+              <ChipGroup label={t('cards.filterGroups.player')}>
+                {CARD_SIDES.map((side) => (
+                  <Chip key={side} pressed={filters.player.includes(side)} onClick={() => toggle('player', side)}>
+                    <span className={filters.player.includes(side) ? '' : SIDE_TEXT[side]}>{t(`cards.sides.${side}`)}</span>
+                  </Chip>
+                ))}
+              </ChipGroup>
+              {startedPhases.length > 1 && (
+                <ChipGroup label={t('cards.filterGroups.phase')}>
+                  {startedPhases.map((phase) => (
+                    <Chip key={phase} pressed={filters.phase.includes(phase)} onClick={() => toggle('phase', phase)}>
+                      {t(`cards.phases.${phase}`)}
+                    </Chip>
+                  ))}
+                </ChipGroup>
+              )}
+              <ChipGroup label={t('cards.filterGroups.state')}>
+                {CARD_STATES.map((state) => (
+                  <Chip key={state} pressed={filters.state.includes(state)} onClick={() => toggle('state', state)}>
+                    {STATE_CHIP_ICON[state]}
+                    <span className="sr-only">{t(`cards.states.${state}`)}</span>
+                    {state === 'available' && cardState(cards, SHUTTLE_DIPLOMACY) === 'in_play' && (
+                      <Pin
+                        className={`size-3.5 ${filters.state.includes(state) ? '' : 'text-go'}`}
+                        strokeWidth={2.5}
+                        aria-label={t('cards.withShuttle')}
+                        role="img"
+                      />
+                    )}
+                  </Chip>
+                ))}
               </ChipGroup>
             </PanelSection>
           </div>
