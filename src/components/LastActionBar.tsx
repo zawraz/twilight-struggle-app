@@ -11,6 +11,7 @@ import { useAppStorage } from '../lib/storage'
 import { formatSigned } from '../lib/stats'
 import type { Move } from '../lib/room'
 import { CardStateIcon } from './CardRow'
+import { AGE } from './RollTracker'
 import { TONE } from './tone'
 
 const muted = (text: string) => <span className="text-ink-muted"> · {text}</span>
@@ -196,7 +197,7 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
           {earlier.map((move, i) => {
             const view = shown(move)
             return (
-              <li key={i} aria-label={describeLast(move)} className="flex h-6 min-w-0 items-center gap-1.5 opacity-70">
+              <li key={i} aria-label={describeLast(move)} className={`flex h-6 min-w-0 items-center gap-1.5 ${AGE[i + 1]}`}>
                 <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
                   {view.icon}
                 </span>

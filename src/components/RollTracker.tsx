@@ -105,8 +105,8 @@ interface PlayerColumnProps
 }
 
 const COLUMN = ['col-start-1', 'col-start-3']
-/** Each logged value by age, newest first: the latest roll stands out, older ones fade the farther back they go. */
-const AGE = ['text-ink', 'opacity-55', 'opacity-30']
+/** Each logged value by age, newest first: the latest stands out, older ones fade the farther back they go. The last moves fade the same way. */
+export const AGE = ['text-ink', 'opacity-55', 'opacity-30']
 /** How a locked part of the tracker shows while no game is running. */
 const LOCKED = 'opacity-20 grayscale'
 
