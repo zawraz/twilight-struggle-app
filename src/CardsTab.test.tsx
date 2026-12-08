@@ -192,9 +192,11 @@ describe('Karty: turns', () => {
     expect(rows()).toHaveLength(87)
     // Sorted by value across phases, and alphabetically within a value, whatever the phase.
     const expected = [...cardsInPlay(4)].sort((a, b) => a.value - b.value || a.names.pl.localeCompare(b.names.pl, 'pl'))
-    expected.forEach((card, i) => expect(rows()[i]).toHaveTextContent(card.names.pl))
-    expect(rows()[0]).toHaveTextContent('Kulminacja napięć na Bliskim Wschodzie')
-    expect(rows()[7]).toHaveTextContent('Allende')
+    // One lookup of the rows: a role query walks the whole list, too slow to repeat for each card.
+    const shown = rows()
+    expected.forEach((card, i) => expect(shown[i]).toHaveTextContent(card.names.pl))
+    expect(shown[0]).toHaveTextContent('Kulminacja napięć na Bliskim Wschodzie')
+    expect(shown[7]).toHaveTextContent('Allende')
     await nextTurns(user, 4)
     expect(turn()).toHaveTextContent('8')
     expect(rows()).toHaveLength(111)

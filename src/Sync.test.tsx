@@ -49,9 +49,11 @@ async function nextTurn(user: User) {
   act(() => vi.advanceTimersByTime(TAP_LOCK_MS))
 }
 
+/** Ends the game, then lets the server's answer land: leaving the room waits on it, outside any click. */
 async function endGame(user: User) {
   await user.click(within(header()).getByRole('button', { name: t('end') }))
   await user.click(within(header()).getByRole('button', { name: t('end') }))
+  await act(async () => {})
 }
 
 /** Ends the game, presses New Game and picks a mode in the dialog, ticking the promo cards unless asked for a vanilla game. */
