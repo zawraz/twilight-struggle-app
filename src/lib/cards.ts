@@ -95,7 +95,7 @@ const MID: Row[] = [
   [64, 'panama-canal-returned', 'Panama Canal Returned', 'Zwrot Kanału Panamskiego', U, 1, true, false],
   [41, 'nuclear-subs', 'Nuclear Subs', 'Atomowe łodzie podwodne', U, 2, true, false],
   [74, 'the-voice-of-america', 'The Voice of America', 'Głos Ameryki', U, 2, false, false],
-  [68, 'john-paul-ii-elected-pope', 'John Paul II Elected Pope', 'Jan Paweł II Wybrany Papieżem', U, 2, true, false],
+  [68, 'john-paul-ii-elected-pope', 'John Paul II Elected Pope', 'Jan Paweł II wybrany Papieżem', U, 2, true, false],
   [47, 'junta', 'Junta', 'Junta', N, 2, false, false],
   [108, 'our-man-in-tehran', 'Our Man in Tehran', 'Nasz człowiek w Teheranie', U, 2, true, false],
   [53, 'south-african-unrest', 'South African Unrest', 'Niepokoje w Afryce Południowej', R, 2, false, false],
