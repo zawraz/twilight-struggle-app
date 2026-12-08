@@ -19,7 +19,7 @@ const BUTTON = 'grid h-12 w-13 shrink-0 max-[390px]:w-11 place-items-center roun
 export function GameAction({ ended, onEnd, onNewGame }: GameActionProps) {
   const { t } = useTranslation()
   return ended ? (
-    <button type="button" aria-label={t('newGame')} onClick={onNewGame} className={`${BUTTON} border-go bg-go text-surface`}>
+    <button type="button" aria-label={t('newGame')} data-tour="game-action" onClick={onNewGame} className={`${BUTTON} border-go bg-go text-surface`}>
       <Play className="size-6 fill-current" aria-hidden="true" />
     </button>
   ) : (
@@ -37,6 +37,7 @@ function EndButton({ onEnd }: { onEnd: () => void }) {
         type="button"
         aria-label={t('end')}
         data-armed={armed}
+        data-tour="game-action"
         onClick={tap}
         className={`${BUTTON} ${armed ? 'border-danger bg-danger text-surface' : 'border-line-strong text-ink-muted'}`}
       >

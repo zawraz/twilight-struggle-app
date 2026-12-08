@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { useAppStorage } from './storage'
 import { loadCards, saveCards, type CardsAction, type CardsState } from './cardGame'
 import { loadGame, saveGame, type GameAction, type GameState } from './game'
 import { loadMoves, newRoom, roomReducer, saveMoves, type Move, type RoomAction, type RoomState } from './room'
@@ -45,42 +46,49 @@ export interface Room {
   moves: Move[]
   /** Plays a card, closes an event's picker or takes the last move back. */
   act: (action: RoomAction) => void
+  /** Puts a whole game in place on this phone alone, sending nothing: how the tour sets up and takes back its steps. */
+  replace: (state: RoomState) => void
   /** Null when the app runs without a sync server: the game stays on this phone. */
   sync: RoomSync | null
 }
 
-function load(key: string): string | null {
+function load(storage: Storage | undefined, key: string): string | null {
   try {
-    return localStorage.getItem(key)
+    return storage?.getItem(key) ?? null
   } catch {
     return null
   }
 }
 
-function save(key: string, value: string | null): void {
+function save(storage: Storage | undefined, key: string, value: string | null): void {
   try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
+    if (value === null) storage?.removeItem(key)
+    else storage?.setItem(key, value)
   } catch {
     // Storage unavailable: it lasts until the app is closed.
   }
 }
 
-function loadLastRoom(): string | null {
-  const code = load(ROOM_KEY)
+function loadLastRoom(storage: Storage | undefined): string | null {
+  const code = load(storage, ROOM_KEY)
   return code !== null && isRoomCode(code) ? code : null
 }
 
 /** Online only with a room to be in: a phone from before rooms, or closed while one was opening, starts offline. */
-const loadMode = (): SyncMode => (load(SYNC_MODE_KEY) === 'online' && loadLastRoom() ? 'online' : 'offline')
+const loadMode = (storage: Storage | undefined): SyncMode =>
+  load(storage, SYNC_MODE_KEY) === 'online' && loadLastRoom(storage) ? 'online' : 'offline'
 
 /** The game kept on this phone: the whole game offline, the last one seen online. */
-const loadRoom = (): RoomState => ({ game: loadGame(), cards: loadCards(), moves: loadMoves() })
+const loadRoom = (storage: Storage | undefined): RoomState => ({
+  game: loadGame(storage),
+  cards: loadCards(storage),
+  moves: loadMoves(storage),
+})
 
-function saveRoom(state: RoomState): void {
-  saveGame(state.game)
-  saveCards(state.cards)
-  saveMoves(state.moves)
+function saveRoom(state: RoomState, storage: Storage | undefined): void {
+  saveGame(state.game, storage)
+  saveCards(state.cards, storage)
+  saveMoves(state.moves, storage)
 }
 
 type LocalAction = RoomAction | { target: 'replace'; state: RoomState }
@@ -100,10 +108,11 @@ interface Place {
  * changed here; online every answer from the server replaces it, so leaving the room keeps it as is.
  */
 export function useRoom(server: SyncServer | null): Room {
-  const [state, local] = useReducer(localReducer, undefined, loadRoom)
+  const storage = useAppStorage()
+  const [state, local] = useReducer(localReducer, storage, loadRoom)
   const [place, setPlace] = useState<Place>(() => {
-    const lastRoom = loadLastRoom()
-    const mode = loadMode()
+    const lastRoom = loadLastRoom(storage)
+    const mode = loadMode(storage)
     return { mode, room: mode === 'online' ? lastRoom : null, lastRoom }
   })
   const mode: SyncMode = server ? place.mode : 'offline'
@@ -119,13 +128,13 @@ export function useRoom(server: SyncServer | null): Room {
   /** Takes this phone out of the room, if it is still in it, keeping the game on screen. */
   const leaveRoom = (code: string) => setPlace((p) => (p.mode === 'online' && p.room === code ? { ...p, mode: 'offline', room: null } : p))
 
-  useEffect(() => saveRoom(state), [state])
+  useEffect(() => saveRoom(state, storage), [state, storage])
   useEffect(() => {
     if (!server) return
     // While a room is being opened the phone is not in one yet: after a reload it starts offline.
-    save(SYNC_MODE_KEY, place.mode === 'online' && place.room ? 'online' : 'offline')
-    save(ROOM_KEY, place.lastRoom)
-  }, [server, place])
+    save(storage, SYNC_MODE_KEY, place.mode === 'online' && place.room ? 'online' : 'offline')
+    save(storage, ROOM_KEY, place.lastRoom)
+  }, [server, place, storage])
 
   useEffect(() => {
     if (!server || !room) return
@@ -183,6 +192,7 @@ export function useRoom(server: SyncServer | null): Room {
     dispatchCards: (action) => act({ target: 'cards', action }),
     moves: state.moves,
     act,
+    replace: (next) => local({ target: 'replace', state: next }),
     sync: server && {
       mode,
       room,

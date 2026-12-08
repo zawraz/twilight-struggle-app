@@ -249,6 +249,87 @@ export const pl = {
   lastRolls: 'Ostatnie 3 rzuty:',
   noRolls: 'Brak rzutów',
   added: 'Dodano {{value}}',
+  tour: {
+    open: 'Przewodnik',
+    title: 'Przewodnik',
+    exit: 'Zakończ przewodnik',
+    next: 'Dalej',
+    finish: 'Koniec',
+    retry: 'Nie tym razem: spróbuj jeszcze raz.',
+    hints: {
+      tooShort: 'Za krótko: karta została oznaczona jako karta przeciwnika. Trzymaj, aż dłoń zrobi się szara.',
+    },
+    progress: '{{section}} / {{total}} · {{title}}',
+    sections: {
+      start: 'Początek gry',
+      cards: 'Zakładka Karty',
+      roll: 'Rzut na sukces',
+      hands: 'Tura 3: karty na rękach',
+      end: 'Koniec gry',
+      online: 'Gra online',
+    },
+    steps: {
+      welcome:
+        'Ten przewodnik rozegra z Tobą krótką partię, krok po kroku. Twoja gra zostaje odłożona i wróci taka, jaka była, gdy przewodnik się skończy.',
+      startNew: 'Zacznij grę: dotknij zielonego przycisku Nowa gra.',
+      pickOffline: 'Wybierz Offline: gra jest tylko na tym telefonie. Gra online będzie na końcu.',
+      turnDeck:
+        'Tura i talia: karty, które zostały do dobrania po rozdaniu obu rąk. Strzałka po prawej zaczyna następną turę.',
+      openSettings: 'Dotknij suwaków, żeby otworzyć ustawienia.',
+      closeSettings:
+        'Tu filtrujesz listę według strony, okresu i stanu, wybierasz jej układ i język. Dotknij suwaków jeszcze raz, żeby je zamknąć.',
+      counts: 'Ile kart jest dostępnych, odrzuconych i usuniętych: ZSRR na czerwono, USA na niebiesko, neutralne na końcu.',
+      tapCard: 'Tura 1 zaczyna się od nagłówków. ZSRR zagrywa w nagłówku kartę {{card}}: dotknij jej.',
+      discardCard: 'Dotknij złotego przycisku: karta trafia na stos kart odrzuconych.',
+      swipeRemove:
+        'USA zagrywa w nagłówku kartę {{card}}. Jej wydarzenie ma gwiazdkę, więc karta odpada z gry: przesuń ją w prawo, żeby ją usunąć.',
+      swipeFour: 'Runda akcji 1: ZSRR zagrywa kartę {{card}} dla PO. Przesuń ją w lewo, żeby ją odrzucić.',
+      whoPlayed: 'To karta za 4 PO, więc aplikacja pyta, kto ją zagrał, do licznika w Dzienniku. Dotknij ZSRR.',
+      swipeMistake: 'Teraz USA zagrywa kartę {{card}}: przesuń ją w lewo.',
+      undo: 'Powiedzmy, że to nie ta karta. Dotknij Cofnij: dwa ostatnie ruchy da się cofnąć.',
+      earlierOpen: 'Dotknij ostatniego ruchu, żeby zobaczyć ruchy przed nim.',
+      earlierClose: 'Ruchy przed nim, od najnowszego, żeby obaj gracze mogli sprawdzić, co wpisano. Dotknij jeszcze raz, żeby je schować.',
+      footerPlayed: 'Lista jest podzielona na dwa ekrany. Dotknij prawej zakładki, żeby zobaczyć karty odrzucone i usunięte.',
+      footerBack: 'Dotknij lewej zakładki, żeby wrócić do kart dostępnych.',
+      koreanWar: 'Runda akcji 2: ZSRR zagrywa kartę {{card}} jako wydarzenie, które ją usuwa: przesuń ją w prawo.',
+      logTab: '{{card}} wymaga rzutu kością, który zapisuje się w Dzienniku: dotknij go.',
+      spin: '{{card}} udaje się na 4–6, a ZSRR wyrzucił 5. Trzy ścianki dałyby porażkę, więc sukces jest wart +3. Przekręć koło na +3.',
+      confirmRoll: 'Zapisz go dla ZSRR: dotknij czerwonego znacznika.',
+      rollSum:
+        'Gdyby rzut się nie udał, wpisalibyście −3: minus jeden za każdą ściankę, która dałaby sukces. Liczone w ten sposób rzuty wychodzą w ciągu gry średnio na 0, więc suma każdej strony pokazuje, ile miała szczęścia. Sumy są ukryte do końca gry.',
+      fourOps: 'Karty za 4 PO zagrane przez każdą ze stron. ZSRR ma 1, za kartę {{card}}: policzyła się sama. + i − poprawiają licznik ręcznie.',
+      openSheet: 'Planujesz wywieranie presji? Dotknij Wywieranie presji.',
+      sheetSwipe:
+        'Szanse na usunięcie co najmniej tylu wpływów, według PO karty. Każda zakładka to łączny modyfikator: przesuń tabelę w lewo, żeby zobaczyć następną.',
+      sheetClose: 'Przeciągnij arkusz w dół, żeby go zamknąć.',
+      turnTwo:
+        'Przewijamy do końca tury 2. W każdej turze zagrywa się 14 kart: 2 nagłówki i 12 rund akcji. Z 38 kart Początku wojny zostaje 10: 8 w talii i po jednej karcie, którą zachował każdy z graczy. Dlatego tura 3 prawie zawsze zaczyna się od przetasowania.',
+      nextTurn: 'Dotknij strzałki, żeby zacząć turę 3.',
+      reshuffled:
+        '10 kart to za mało, żeby rozdać 16, więc stos kart odrzuconych przetasowano w nową talię. 10 kart, które zostały, rozdano wcześniej: każda ma złotą dłoń, bo jest na ręce jednego z graczy.',
+      openHand: 'Przycisk z dłonią obok zakładek zapalił się, bo o niektórych kartach wiadomo już, że są na ręce. Dotknij go, żeby zobaczyć tylko te karty.',
+      markTheirs:
+        'Weźmy kartę {{card}}: złota dłoń mówi, że jest na ręce, a zachował ją ZSRR. Krótkie przytrzymanie, około pół sekundy, oznacza kartę jako kartę na ręce przeciwnika w ten sam sposób.',
+      markMine: 'Teraz Twoja karta: {{card}} jest na Twojej ręce. Przytrzymaj ją ponad półtorej sekundy, aż dłoń zrobi się szara, i puść: zostanie oznaczona jako Twoja.',
+      playCia: 'Zagraj kartę {{card}} jako wydarzenie: przesuń ją w prawo.',
+      tickReveal: 'ZSRR pokazuje Ci swoją rękę. Lista podaje tylko karty, o których jeszcze nie wiadomo, że są na ręce. Zaznacz kartę {{card}}.',
+      revealOk: 'Dotknij OK.',
+      revealed: 'Karta {{card}} też ma teraz dłoń. Karta zachowuje dłoń, aż zostanie zagrana.',
+      lastTurn: 'Przewijamy do końca tury 10, ze wszystkimi rzutami z gry w Dzienniku. Czas ją zakończyć.',
+      endGame: 'Dotknij Zakończ grę, a potem jeszcze raz, żeby potwierdzić.',
+      results: 'Sumy obu stron są odkryte: ZSRR {{ussr}}, USA {{us}}. Plus to szczęście, minus to pech.',
+      houseRule:
+        'Możecie użyć ich w zasadzie domowej, ustalonej przed grą: na przykład strona, która miała mniej szczęścia, dostaje 1 dodatkowy PZ za każde 5 punktów różnicy między sumami.',
+      onlineNew: 'Na koniec gra na dwóch telefonach. Dotknij Nowa gra.',
+      onlinePick: 'Wybierz Online: otwiera pokój wspólny dla obu telefonów.',
+      onlineDot:
+        'Pokój jest otwarty: zielona kropka mówi, że ten telefon jest w nim i ma połączenie. (W przewodniku nic nie trafia na serwer.)',
+      openPanel: 'Dotknij przycisku z ludźmi.',
+      panelCode: 'Przeczytaj ten kod drugiemu graczowi: wpisze go w tym samym panelu na swoim telefonie.',
+      join: 'Teraz ten telefon gra za drugi. Tam ten sam panel przyjmuje kod: tu jest już wpisany, a pokój znaleziony. Dotknij Dołącz, a potem jeszcze raz, żeby potwierdzić: gra na tym telefonie zostanie zastąpiona.',
+      finish: 'To wszystko! Oba telefony mają teraz jedną wspólną grę i każdy ruch widać na obu. Dotknij Koniec, żeby wrócić do swojej gry.',
+    },
+  },
 }
 
 export type Messages = typeof pl

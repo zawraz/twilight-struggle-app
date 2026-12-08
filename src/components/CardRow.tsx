@@ -216,6 +216,7 @@ export function CardRow({
     <li
       data-state={state}
       data-divider={divider}
+      data-card={card.id}
       className={`relative overflow-hidden last:border-b-0 ${divider ? DIVIDER[divider === 'playedValue' && !dim ? 'value' : divider] : 'border-b border-line'}`}
       onContextMenu={(event) => event.preventDefault()}
     >
@@ -304,7 +305,7 @@ export function CardRow({
           <span className="flex shrink-0 items-center gap-1 pr-1">
             {live ? (
               <>
-                <ActionButton label={t('cards.discard', { name })} onClick={() => onChange('discarded')} className="border-gold bg-gold text-on-gold">
+                <ActionButton tour="discard" label={t('cards.discard', { name })} onClick={() => onChange('discarded')} className="border-gold bg-gold text-on-gold">
                   <Play className="size-5" aria-hidden="true" />
                 </ActionButton>
                 {canPutInPlay && (
@@ -337,11 +338,13 @@ export function CardRow({
 }
 
 function ActionButton({
+  tour,
   label,
   onClick,
   className,
   children,
 }: {
+  tour?: string
   label: string
   onClick: () => void
   className: string
@@ -351,6 +354,7 @@ function ActionButton({
     <button
       type="button"
       aria-label={label}
+      data-tour={tour}
       onClick={onClick}
       className={`grid h-9 w-17 place-items-center rounded-counter border-2 ${className}`}
     >

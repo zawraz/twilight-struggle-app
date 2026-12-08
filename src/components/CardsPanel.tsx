@@ -37,6 +37,7 @@ import { CARD_SIDES, cardName, cardNameById, PHASES, phaseStarted, type CardSide
 import { loadView, NO_FILTERS, saveView, type Filters } from '../lib/cardsView'
 import type { PlayerId } from '../lib/players'
 import type { RoomAction } from '../lib/room'
+import { useAppStorage } from '../lib/storage'
 import { rest, TAP_LOCK_MS, useCooldown } from '../lib/useCooldown'
 import type { MyHand } from '../lib/useMyHand'
 import type { Toast } from '../lib/useToast'
@@ -141,7 +142,8 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
   // A 4 Ops card waiting to hear who played it.
   const [asking, setAsking] = useState<Play | null>(null)
   // The filter panel's choices start as they were left, even after the app was closed.
-  const [savedView] = useState(() => loadView())
+  const storage = useAppStorage()
+  const [savedView] = useState(() => loadView(storage))
   const [filters, setFilters] = useState<Filters>(savedView.filters)
   const [filtersShown, setFiltersShown] = useState(false)
   const [playedLast, setPlayedLast] = useState(savedView.playedLast)
@@ -153,8 +155,8 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
   const [shortHold, setShortHold] = useState(savedView.shortHold)
   const [sound, setSound] = useState(savedView.sound)
   useEffect(() => {
-    saveView({ filters, playedLast, multiScreen, swipeScreens, dimPlayed, shortHold, sound })
-  }, [filters, playedLast, multiScreen, swipeScreens, dimPlayed, shortHold, sound])
+    saveView({ filters, playedLast, multiScreen, swipeScreens, dimPlayed, shortHold, sound }, storage)
+  }, [filters, playedLast, multiScreen, swipeScreens, dimPlayed, shortHold, sound, storage])
   // Where a sideways swipe across the list began, to move between its two screens;
   // decided past the slop, as on a row: a swipe, or a scroll the browser owns.
   const listSwipe = useRef<{ pointerId: number; x: number; y: number; mode: 'press' | 'swipe' } | null>(null)
@@ -343,7 +345,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
         pending !== null ? 'grid-rows-[auto_auto_1fr]' : screens ? 'grid-rows-[auto_1fr_auto]' : 'grid-rows-[auto_1fr]'
       }`}
     >
-      <section aria-label={t('cards.turn')} className="flex flex-col gap-2 rounded-card border border-line bg-surface-raised p-2">
+      <section aria-label={t('cards.turn')} data-tour="turn" className="flex flex-col gap-2 rounded-card border border-line bg-surface-raised p-2">
         {/* Mirrored around the counts: the hand, the filters and the deck on the left, the turn and its button on the right.
             The outer columns share the space left over equally, so the counts sit dead centre,
             and each number is centred between its button and the counts.
@@ -368,6 +370,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
               type="button"
               aria-label={t('cards.filters')}
               aria-pressed={filtersShown}
+              data-tour="settings"
               onClick={() => setFiltersShown((s) => !s)}
               disabled={pending !== null}
               className={`relative grid size-9 shrink-0 place-items-center rounded-counter border-2 transition-colors disabled:opacity-30 ${
@@ -402,6 +405,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
           <div
             role="group"
             aria-label={t('cards.counts')}
+            data-tour="counts"
             // Padded left by what the right side has over the left (a divider and a number: 3ch and its 8px of room),
             // so the divider between the red and blue numbers sits dead centre, under the header's Iron Curtain gap.
             className="grid justify-self-center grid-cols-[auto_auto_auto_auto_auto_auto_auto] pl-[calc(3ch+8px)] font-mono text-xs leading-4 tabular-nums"
@@ -441,6 +445,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
             <button
               type="button"
               aria-label={t('cards.nextTurn')}
+              data-tour="next-turn"
               onClick={nextTurn}
               disabled={turnLocked || turnBlocked}
               // On the last turn, or with an event to resolve, it stays disabled: no easing back.
@@ -565,6 +570,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
 
       <ul
         aria-label={t('cards.list')}
+        data-tour="list"
         id={screens ? `${PILE_ID}-panel-${current}` : undefined}
         // The browser keeps the vertical scroll; a sideways swipe is left to move between the screens.
         {...(screenSwipe && {
@@ -622,7 +628,7 @@ export function CardsPanel({ cards, dispatch, act, notify, onToastStale, countsF
 
       {/* Swiping the cards, the footer keeps the hand beside the tabs; while it's up neither tab is. */}
       {screens && !screenSwipe && (
-        <div className="flex gap-2">
+        <div className="flex gap-2" data-tour="footer">
           <TabBar
             tabs={piles}
             active={showHand ? null : pile}
@@ -663,6 +669,7 @@ function HandButton({
       type="button"
       aria-label={t('cards.showHand')}
       aria-pressed={shown}
+      data-tour="hand"
       onClick={onClick}
       disabled={disabled}
       className={`grid shrink-0 place-items-center rounded-counter border-2 transition-colors disabled:opacity-30 ${className} ${

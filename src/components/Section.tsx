@@ -12,6 +12,8 @@ interface SectionProps {
   balanced?: boolean
   /** A small control beside the title, such as an info button. */
   titleAction?: ReactNode
+  /** What the tour calls the section, to point at it. */
+  tour?: string
 }
 
 const TITLE = 'font-stencil text-lg leading-none font-extrabold uppercase tracking-[0.04em]'
@@ -24,11 +26,13 @@ export function Section({
   bodyClassName = '',
   balanced = false,
   titleAction,
+  tour,
 }: SectionProps) {
   const headingId = useId()
   return (
     <section
       aria-labelledby={headingId}
+      data-tour={tour}
       className={`flex min-h-0 flex-col gap-2 rounded-card border border-line bg-surface-raised p-3 tiny:gap-1 tiny:p-2 ${className}`}
     >
       {titleAction ? (

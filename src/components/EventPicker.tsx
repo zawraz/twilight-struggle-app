@@ -19,6 +19,7 @@ export function EventPicker({
     <div
       role="group"
       aria-label={t(`cards.pickTitle.${event}`)}
+      data-tour="event-picker"
       className="flex items-center gap-2 rounded-card border-2 border-gold bg-surface-raised p-2"
     >
       <span className="min-w-0 flex-1 text-sm font-semibold">{t(`cards.pickTitle.${event}`)}</span>
@@ -26,6 +27,7 @@ export function EventPicker({
       <button
         type="button"
         onClick={onConfirm}
+        data-tour="event-ok"
         disabled={disabled}
         className="h-9 shrink-0 rounded-counter disabled:opacity-30 border-2 border-gold bg-gold px-3 font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-on-gold"
       >

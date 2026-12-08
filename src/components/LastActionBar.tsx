@@ -7,6 +7,7 @@ import { TAP_LOCK_MS } from '../lib/useCooldown'
 import type { GameState } from '../lib/game'
 import type { PlayerId } from '../lib/players'
 import { playMoveSound } from '../lib/sound'
+import { useAppStorage } from '../lib/storage'
 import { formatSigned } from '../lib/stats'
 import type { Move } from '../lib/room'
 import { CardStateIcon } from './CardRow'
@@ -103,6 +104,7 @@ interface LastActionBarProps {
 export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarProps) {
   // Re-renders on a language change, so the moves read in the new one.
   const { t } = useTranslation()
+  const storage = useAppStorage()
   const last = moves.at(-1) ?? null
   const view = last && shown(last)
   // Only three moves are kept, so a repeat of the same move can leave them looking alike: the
@@ -117,10 +119,10 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
   // Each new move that flashes sounds once too: a card discarded or removed, a roll noted, a new turn.
   useEffect(() => {
     if (flashes === 0 || !last) return
-    if (last.type === 'roll') playMoveSound('roll')
-    else if (last.type === 'turn') playMoveSound('turn')
-    else if (last.type === 'card' && last.state === 'removed') playMoveSound('remove')
-    else if (last.type === 'card' && last.state !== 'available') playMoveSound('discard')
+    if (last.type === 'roll') playMoveSound('roll', storage)
+    else if (last.type === 'turn') playMoveSound('turn', storage)
+    else if (last.type === 'card' && last.state === 'removed') playMoveSound('remove', storage)
+    else if (last.type === 'card' && last.state !== 'available') playMoveSound('discard', storage)
     // Only a new flash sounds, not a re-render showing the same move.
   }, [flashes])
   // A tap on the strip shows the moves before the last one too, until it is tapped again.
@@ -132,6 +134,7 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
       key={flashes}
       aria-label={t('cards.lastAction')}
       data-flash={flashes > 0}
+      data-tour="last-move"
       // As long as the tapped button rests: the flash fades out just as it comes back.
       style={{ animationDuration: `${TAP_LOCK_MS}ms` }}
       // Heading | moves | undo: the earlier moves fall in the middle column, right under the last one.
@@ -171,6 +174,7 @@ export function LastActionBar({ moves, game, undoable, onUndo }: LastActionBarPr
       {last && undoable && (
         <button
           type="button"
+          data-tour="undo"
           onClick={(e) => {
             e.stopPropagation() // undoing doesn't open or close the list
             onUndo()

@@ -159,8 +159,8 @@ function rollSound(ctx: AudioContext) {
 }
 
 /** Plays a move's sound, unless sounds are off in the Karty filter panel. */
-export function playMoveSound(kind: MoveSound): void {
-  if (!loadView().sound) return
+export function playMoveSound(kind: MoveSound, storage: Storage | undefined = globalThis.localStorage): void {
+  if (!loadView(storage).sound) return
   const ctx = context()
   if (!ctx) return
   try {

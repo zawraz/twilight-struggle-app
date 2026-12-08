@@ -180,6 +180,164 @@
       transform: scaleX(0);
     }
   }
+
+  /* The tour's pointing hand acting out each gesture, over and over until it is done. */
+  --animate-tour-tap: tour-tap 1.4s ease-in-out infinite;
+  --animate-tour-ripple: tour-ripple 1.4s ease-out infinite;
+  --animate-tour-swipe-left: tour-swipe-left 1.8s ease-in-out infinite;
+  --animate-tour-swipe-right: tour-swipe-right 1.8s ease-in-out infinite;
+  --animate-tour-drag-down: tour-drag-down 1.8s ease-in-out infinite;
+  /* A hold: pressed down while the ring fills in the time the hold takes, then let go at once. A short hold
+     is 0.5–1.5 s (longer marks the other hand), so it lets go at 0.7 s; a long one at 1.7 s. */
+  --animate-tour-hold: tour-hold 2s ease-in-out infinite;
+  --animate-tour-hold-long: tour-hold-long 3s ease-in-out infinite;
+  --animate-tour-ring: tour-ring 2s linear infinite;
+  --animate-tour-ring-long: tour-ring-long 3s linear infinite;
+
+  @keyframes tour-tap {
+    0%,
+    100% {
+      transform: translate(6px, 14px);
+    }
+    40% {
+      transform: translate(0, 0) scale(0.92);
+    }
+    55% {
+      transform: translate(0, 0) scale(1);
+    }
+  }
+
+  @keyframes tour-ripple {
+    0%,
+    40% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tour-swipe-left {
+    0% {
+      transform: translate(48px, 0);
+      opacity: 0;
+    }
+    15% {
+      transform: translate(48px, 0);
+      opacity: 1;
+    }
+    75% {
+      transform: translate(-72px, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-72px, 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tour-swipe-right {
+    0% {
+      transform: translate(-48px, 0);
+      opacity: 0;
+    }
+    15% {
+      transform: translate(-48px, 0);
+      opacity: 1;
+    }
+    75% {
+      transform: translate(72px, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(72px, 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tour-drag-down {
+    0% {
+      transform: translate(0, -28px);
+      opacity: 0;
+    }
+    15% {
+      transform: translate(0, -28px);
+      opacity: 1;
+    }
+    75% {
+      transform: translate(0, 44px);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(0, 44px);
+      opacity: 0;
+    }
+  }
+
+  /* Pressed from 0.2 s to 0.7 s (10–35 %), the ring full by then; lifted by 0.9 s. */
+  @keyframes tour-hold {
+    0%,
+    55%,
+    100% {
+      transform: translate(6px, 14px);
+    }
+    10%,
+    35% {
+      transform: translate(0, 0) scale(0.92);
+    }
+  }
+
+  /* Pressed from 0.2 s to 1.7 s (7–57 %); lifted by 2 s. */
+  @keyframes tour-hold-long {
+    0%,
+    67%,
+    100% {
+      transform: translate(6px, 14px);
+    }
+    7%,
+    57% {
+      transform: translate(0, 0) scale(0.92);
+    }
+  }
+
+  @keyframes tour-ring {
+    0%,
+    10% {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    35% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    45%,
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tour-ring-long {
+    0%,
+    7% {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    57% {
+      transform: scale(1.4);
+      opacity: 1;
+    }
+    65%,
+    100% {
+      transform: scale(1.4);
+      opacity: 0;
+    }
+  }
 }
 
 html,

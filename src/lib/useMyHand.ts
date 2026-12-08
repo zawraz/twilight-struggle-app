@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardState, type CardsState } from './cardGame'
 import { CARDS } from './cards'
+import { useAppStorage } from './storage'
 
 // The cards this player marked as held, in their own hand or the other player's: kept on this
 // device only, never sent to the room, since a hand is the one thing the players don't share.
@@ -13,18 +14,18 @@ export type Whose = 'mine' | 'theirs'
 
 const KNOWN_IDS = new Set(CARDS.map((card) => card.id))
 
-export function loadMyHand(key: string = MY_HAND_KEY): number[] {
+export function loadMyHand(key: string = MY_HAND_KEY, storage: Storage | undefined = globalThis.localStorage): number[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    const parsed: unknown = JSON.parse(storage?.getItem(key) ?? '[]')
     return Array.isArray(parsed) ? parsed.filter((id): id is number => KNOWN_IDS.has(id)) : []
   } catch {
     return []
   }
 }
 
-function saveMyHand(key: string, ids: number[]): void {
+function saveMyHand(storage: Storage | undefined, key: string, ids: number[]): void {
   try {
-    localStorage.setItem(key, JSON.stringify(ids))
+    storage?.setItem(key, JSON.stringify(ids))
   } catch {
     // Storage unavailable: the marks last until the app is closed.
   }
@@ -33,7 +34,7 @@ function saveMyHand(key: string, ids: number[]): void {
 /** A game nobody has moved in yet: what a new game starts from. */
 const isFresh = (cards: CardsState) => cards.turn === 1 && Object.keys(cards.states).length === 0
 
-type Marks = Record<Whose, number[]>
+export type Marks = Record<Whose, number[]>
 
 export interface MyHand {
   /** Marked as held in this player's hand. */
@@ -44,6 +45,10 @@ export interface MyHand {
   mark: (id: number, whose: Whose | null) => void
   /** Drops every mark: what New Game does on this device. */
   clear: () => void
+  /** Every mark, by hand. */
+  marks: Marks
+  /** Puts marks back as they were: how the tour takes back a wrong step. */
+  restore: (marks: Marks) => void
 }
 
 /**
@@ -52,7 +57,11 @@ export interface MyHand {
  * another device, seen as the deck going back to fresh.
  */
 export function useMyHand(cards: CardsState): MyHand {
-  const [marks, setMarks] = useState<Marks>(() => ({ mine: loadMyHand(MY_HAND_KEY), theirs: loadMyHand(THEIR_HAND_KEY) }))
+  const storage = useAppStorage()
+  const [marks, setMarks] = useState<Marks>(() => ({
+    mine: loadMyHand(MY_HAND_KEY, storage),
+    theirs: loadMyHand(THEIR_HAND_KEY, storage),
+  }))
   const wasFresh = useRef(isFresh(cards))
 
   useEffect(() => {
@@ -69,8 +78,8 @@ export function useMyHand(cards: CardsState): MyHand {
     })
   }, [cards])
 
-  useEffect(() => saveMyHand(MY_HAND_KEY, marks.mine), [marks.mine])
-  useEffect(() => saveMyHand(THEIR_HAND_KEY, marks.theirs), [marks.theirs])
+  useEffect(() => saveMyHand(storage, MY_HAND_KEY, marks.mine), [storage, marks.mine])
+  useEffect(() => saveMyHand(storage, THEIR_HAND_KEY, marks.theirs), [storage, marks.theirs])
 
   return {
     has: (id) => marks.mine.includes(id),
@@ -88,5 +97,7 @@ export function useMyHand(cards: CardsState): MyHand {
     },
     clear: () =>
       setMarks((prev) => (prev.mine.length === 0 && prev.theirs.length === 0 ? prev : { mine: [], theirs: [] })),
+    marks,
+    restore: setMarks,
   }
 }

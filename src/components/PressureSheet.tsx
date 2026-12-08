@@ -161,6 +161,7 @@ export function PressureSheet() {
         ref={opener}
         type="button"
         aria-expanded={open}
+        data-tour="pressure-open"
         onClick={show}
         className="flex h-12.5 w-full items-center justify-center gap-2 rounded-counter border-2 border-line bg-surface-sunken font-stencil text-lg leading-none font-extrabold uppercase tracking-[0.04em] text-ink-muted"
       >
@@ -181,6 +182,8 @@ export function PressureSheet() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
+            data-tour="pressure-sheet"
+            data-open={open}
             tabIndex={-1}
             inert={!open}
             onTransitionEnd={(event) => event.target === event.currentTarget && !open && setMounted(false)}
@@ -193,6 +196,7 @@ export function PressureSheet() {
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
+              data-tour="pressure-grip"
               className="-mx-4 flex touch-none flex-col gap-3 px-4 pt-2"
             >
               <div aria-hidden="true" className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-line-strong" />
@@ -252,7 +256,7 @@ export function PressureSheet() {
 
               {/* A swipe snaps to the next or previous page. Relative, so the pages' screen-reader-only
                   headers sit inside it instead of stretching the sheet sideways. */}
-              <div ref={pages} onScroll={onScroll} className="no-scrollbar relative flex min-w-0 snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+              <div ref={pages} onScroll={onScroll} data-tour="pressure-pages" className="no-scrollbar relative flex min-w-0 snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
                 {PRESSURE_ODDS.map((byOps, index) => (
                   <div
                     key={BONUSES[index]}
