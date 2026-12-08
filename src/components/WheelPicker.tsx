@@ -147,6 +147,7 @@ export function WheelPicker({ values, value, onChange, label, format = String, d
             id={`${baseId}-${i}`}
             role="option"
             aria-selected={i === index}
+            data-value={v}
             onClick={() => select(i)}
             className={`flex h-(--wheel-row) snap-center items-center justify-center font-stencil font-extrabold tabular-nums select-none ${
               i === index

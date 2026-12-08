@@ -58,7 +58,14 @@ export function NewGameDialog({ syncs, onChoose, onCancel }: NewGameDialogProps)
         </label>
         {syncs ? (
           MODES.map((mode, i) => (
-            <button key={mode} ref={i === 0 ? first : undefined} type="button" onClick={() => onChoose(!promo, mode)} className={OPTION}>
+            <button
+              key={mode}
+              ref={i === 0 ? first : undefined}
+              type="button"
+              data-tour={`new-${mode}`}
+              onClick={() => onChoose(!promo, mode)}
+              className={OPTION}
+            >
               <span className={OPTION_LABEL}>{t(`newGameDialog.${mode}`)}</span>
               <span className="text-sm text-ink-muted">{t(`newGameDialog.${mode}Hint`)}</span>
             </button>

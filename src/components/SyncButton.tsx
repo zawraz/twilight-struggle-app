@@ -38,6 +38,7 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
         aria-label={t('sync.open')}
         title={t('sync.open')}
         aria-expanded={open}
+        data-tour="sync"
         onClick={() => setOpen(!open)}
         className={`relative grid h-12 w-13 shrink-0 place-items-center max-[390px]:w-11 rounded-counter border-2 transition-colors ${
           open ? 'border-gold bg-gold text-on-gold' : online ? 'border-gold bg-surface-sunken text-gold-text' : 'border-line bg-surface-sunken text-ink-muted'
@@ -68,6 +69,7 @@ export function SyncButton({ sync, notify }: SyncButtonProps) {
           <div
             role="dialog"
             aria-label={t('sync.title')}
+            data-tour="sync-panel"
             className="absolute top-full right-0 z-30 mt-1 flex w-72 max-w-full flex-col gap-3 rounded-counter border-2 border-line-strong bg-surface-raised p-3 shadow-lg"
           >
             <div className="flex items-center justify-between">
@@ -128,7 +130,7 @@ function OnlineBody({ sync, onLeave }: { sync: RoomSync; onLeave: () => void }) 
       <p role="status" className={`text-sm ${trouble ? 'text-danger' : 'text-ink-muted'}`}>
         {status}
       </p>
-      <button type="button" onClick={onLeave} className={`${ACTION} border-line-strong text-ink`}>
+      <button type="button" data-tour="sync-leave" onClick={onLeave} className={`${ACTION} border-line-strong text-ink`}>
         {t('sync.leave')}
       </button>
     </>
@@ -210,6 +212,7 @@ function Found({ game, onJoin }: { game: OnlineGame; onJoin: (game: OnlineGame) 
         <button
           type="button"
           data-armed={armed}
+          data-tour="sync-join"
           onClick={tap}
           className={`${ACTION} w-full ${armed ? 'border-danger bg-danger text-surface' : 'border-gold bg-gold text-on-gold'}`}
         >

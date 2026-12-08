@@ -39,6 +39,7 @@ export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-tour="who-played"
         className="flex w-full max-w-sm flex-col gap-3 rounded-card border-2 border-gold bg-surface-raised p-4"
       >
         <div className="flex flex-col gap-1">
@@ -53,6 +54,7 @@ export function PlayerPicker({ cardName, onPick, onCancel }: PlayerPickerProps) 
               key={player.id}
               ref={i === 0 ? first : undefined}
               type="button"
+              data-tour={`who-${player.id}`}
               onClick={() => onPick(player.id)}
               className={`h-12 rounded-counter font-condensed text-sm font-semibold uppercase tracking-[0.08em] ${TONE[player.id].fill}`}
             >

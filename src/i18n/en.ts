@@ -224,4 +224,86 @@ export const en = {
   lastRolls: 'Last 3 rolls:',
   noRolls: 'No rolls',
   added: 'Added {{value}}',
+  tour: {
+    open: 'Guide',
+    title: 'Guide',
+    exit: 'Exit the guide',
+    next: 'Next',
+    finish: 'Finish',
+    retry: 'Not quite: try again.',
+    hints: {
+      tooShort: 'Let go too soon: that marked it as your opponent’s. Keep holding until the hand turns grey.',
+    },
+    progress: '{{section}} / {{total}} · {{title}}',
+    sections: {
+      start: 'Starting a game',
+      cards: 'Cards tab',
+      roll: 'Success roll',
+      hands: 'Turn 3: cards in hands',
+      end: 'End of the game',
+      online: 'Online game',
+    },
+    steps: {
+      welcome:
+        'This guide plays a short game with you, one step at a time. Your own game is put aside, and it comes back as it was when the guide ends.',
+      startNew: 'Start a game: tap the green New game button.',
+      pickOffline: 'Pick Offline: the game lives on this phone only. Playing online comes at the end.',
+      turnDeck:
+        'The turn, and the deck: the cards left to draw once both hands are dealt. The arrow on the right starts the next turn.',
+      openSettings: 'Tap the sliders to open the settings.',
+      closeSettings:
+        'Here you filter the list by side, war and status, choose how it is laid out, and pick the language. Tap the sliders again to close them.',
+      counts: 'How many cards are available, discarded and removed: USSR in red, US in blue, neutral cards last.',
+      tapCard: 'Turn 1 opens with the headlines. The USSR headlines {{card}}: tap it.',
+      discardCard: 'Tap the gold button: the card goes to the discard pile.',
+      swipeRemove:
+        'The US headlines {{card}}. Its event has an asterisk, so the card leaves the game: swipe it to the right to remove it.',
+      swipeFour: 'Action round 1: the USSR plays {{card}} for its Ops. Swipe it to the left to discard it.',
+      whoPlayed: 'It is a 4 Ops card, so the app asks who played it, for the count in the Log tab. Tap USSR.',
+      swipeMistake: 'Now the US plays {{card}}: swipe it to the left.',
+      undo: 'Say that was the wrong card. Tap Undo: the last two moves can be taken back.',
+      earlierOpen: 'Tap the last move to see the moves before it.',
+      earlierClose: 'The moves before it, newest first, so both players can check what was entered. Tap again to hide them.',
+      footerPlayed: 'The list is split over two screens. Tap the right tab to see the discarded and removed cards.',
+      footerBack: 'Tap the left tab to go back to the available cards.',
+      koreanWar: 'Action round 2: the USSR plays {{card}} as its event, which removes it: swipe it to the right.',
+      logTab: '{{card}} takes a die roll, which goes in the Log tab: tap it.',
+      spin: '{{card}} succeeds on 4–6, and the USSR rolled a 5. Three faces would have failed, so the success is worth +3. Spin the wheel to +3.',
+      confirmRoll: 'Log it for the USSR: tap the red check mark.',
+      rollSum:
+        'Had the roll failed, you would log −3: minus one for each face that would have succeeded. Scored like this, rolls average 0 over a game, so each side’s sum shows how lucky it was. The sums stay hidden until the game ends.',
+      fourOps: 'The 4 Ops cards each side has played. The USSR has 1, from {{card}}: it was counted for you. + and − fix the count by hand.',
+      openSheet: 'Planning a realignment? Tap Realignment.',
+      sheetSwipe:
+        'The chances of removing at least that much influence, by the card’s Ops. Each tab is a net modifier: swipe the table to the left for the next one.',
+      sheetClose: 'Drag the sheet down to close it.',
+      turnTwo:
+        'Fast-forward to the end of turn 2. Each turn plays 14 cards: 2 headlines and 12 action rounds. That leaves 10 of the 38 Early War cards: 8 in the deck, and the one card each player kept. So turn 3 nearly always begins with a reshuffle.',
+      nextTurn: 'Tap the arrow to start turn 3.',
+      reshuffled:
+        '10 cards are too few to deal 16, so the discard pile was shuffled into a new deck. The 10 cards that were left were dealt before that: each shows a gold hand, as it is in one player’s hand or the other’s.',
+      openHand: 'The hand button beside the tabs has lit up, now that some cards are known to be in a hand. Tap it to list only those cards.',
+      markTheirs:
+        'Take {{card}}: its gold hand says it is in a hand, and the USSR kept it. A short hold, about half a second, marks a card as in your opponent’s hand the same way.',
+      markMine: 'Now a card of your own: {{card}} is in your hand. Press and hold it for over a second and a half, until the hand turns grey, then let go: it is marked as yours.',
+      playCia: 'Play {{card}} as its event: swipe it to the right.',
+      tickReveal:
+        'The USSR shows you its hand. The list offers only the cards not yet known to be in a hand. Tick {{card}}.',
+      revealOk: 'Tap OK.',
+      revealed: '{{card}} now shows a hand too. A card keeps its hand until it is played.',
+      lastTurn: 'Fast-forward to the end of turn 10, with every roll of the game logged. Time to end it.',
+      endGame: 'Tap End game, then tap it again to confirm.',
+      results: 'Each side’s sum is revealed: USSR {{ussr}}, US {{us}}. Plus is good luck, minus is bad luck.',
+      houseRule:
+        'Use it for a house rule, agreed before the game: for example, the unluckier side scores 1 bonus VP for every 5 points between the sums.',
+      onlineNew: 'Last, playing on two phones. Tap New game.',
+      onlinePick: 'Pick Online: it opens a room that both phones share.',
+      onlineDot:
+        'The room is open: the green dot says this phone is in it and connected. (In this guide nothing is sent to the server.)',
+      openPanel: 'Tap the people button.',
+      panelCode: 'Read this code out to the other player: they type it in the same panel on their phone.',
+      join: 'Now this phone plays the other one. There the same panel takes the code: here it is filled in, and the room is found. Tap Join, then tap again to confirm: the game on that phone is replaced.',
+      finish: 'That’s all! Both phones now share one game, and every move shows on both. Tap Finish to go back to your own game.',
+    },
+  },
 }

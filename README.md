@@ -6,6 +6,7 @@ A single-screen PWA to keep beside a game of Twilight Struggle (Deluxe Edition).
 - **Success Rolls**: pick −5…+5 on a wheel and confirm; each side's sum stays hidden until **End**. The log shows the last 3 rolls.
 - **Dice EV**: pick 1–6 and add; each side's average stays hidden until **End**.
 - **End / New Game** (header): End asks for a second tap, then reveals the results and locks the trackers; New Game asks **Offline** or **Online**.
+- **Guide** (the **?** beside the title): plays a short scripted game step by step, from the first card to an online room. It runs on its own in-memory game and a mock server: the real game and rooms are never touched. See `docs/superpowers/specs/2026-12-08-onboarding-tour-design.md`.
 
 **Language**: Polish or English, chosen in the Cards tab's filter panel (before any choice, the phone's language). English uses the GMT card names and the game's terms (Ops, Early/Mid/Late War, realignment); Polish those of the Polish edition. Texts live in `src/i18n` (i18next).
 

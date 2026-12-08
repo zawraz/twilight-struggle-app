@@ -52,6 +52,7 @@ export function RollTracker({
     // The wheel's rows take what the body has left after the caption (h-7, h-5 when short) and the log (h-5).
     <Section
       title={t(`${track}.title`)}
+      tour={track}
       titleAction={<RollInfo track={track} />}
       columnsClassName="grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       bodyClassName="grid-rows-[minmax(0,1fr)_auto_auto] gap-y-0 [container-type:size] [--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_48px)/3))] short:[--wheel-row:min(var(--wheel-row-max),calc((100cqh_-_40px)/3))]"
@@ -172,6 +173,7 @@ function PlayerColumn({
           <button
             type="button"
             aria-label={t(`${track}.submit`, { side })}
+            data-tour={`${track}-submit-${player.id}`}
             onClick={submit}
             // With no game running it stays greyed out like the wheel; otherwise it only rests after a tap.
             disabled={stopped || resting}
