@@ -13,6 +13,8 @@ export default defineConfig({
           environment: 'jsdom',
           setupFiles: ['./src/test/setup.ts'],
           css: false,
+          // The Karty tests draw the whole deck: under a full parallel run the slowest pass Vitest's 5 s.
+          testTimeout: 10_000,
           // Tests play the game on the device: no sync server, whatever .env.local points at.
           env: { VITE_CONVEX_URL: '' },
         },

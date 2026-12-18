@@ -118,7 +118,7 @@ describe('New Game: Offline or Online', () => {
     const user = setup(fake)
     await chooseNewGame(user, 'Online')
     expect(fake.rooms.get('N3W#')?.state).toEqual(newRoom())
-    expect(screen.getByText(t('sync.opened', { code: 'N3W#' }))).toBeInTheDocument()
+    expect(await screen.findByText(t('sync.opened', { code: 'N3W#' }))).toBeInTheDocument()
     // New Game lands on the Karty tab.
     await nextTurn(user)
     expect(fake.rooms.get('N3W#')?.state.cards.turn).toBe(2)
