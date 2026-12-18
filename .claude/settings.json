@@ -16,5 +16,19 @@
         "repo": "netlify/context-and-tools"
       }
     }
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/convex-typecheck.mjs\"",
+            "timeout": 120,
+            "statusMessage": "Type-checking convex/"
+          }
+        ]
+      }
+    ]
   }
 }
