@@ -1,13 +1,20 @@
 {
+  "enabledPlugins": {
+    "convex@convex": true,
+    "netlify-skills@netlify-context-and-tools": true
+  },
   "extraKnownMarketplaces": {
     "convex": {
       "source": {
         "source": "github",
         "repo": "convex/convex-backend-skill"
       }
+    },
+    "netlify-context-and-tools": {
+      "source": {
+        "source": "github",
+        "repo": "netlify/context-and-tools"
+      }
     }
-  },
-  "enabledPlugins": {
-    "convex@convex": true
   }
 }
